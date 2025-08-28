@@ -136,10 +136,15 @@ class RXArm(InterbotixManipulatorXS):
 
          @param      joint_angles  The joint angles
          """
-        self.arm.set_joint_positions(joint_positions,
+        self.arm.set_joint_positions(joint_positions[0:5],
                                  moving_time=self.moving_time,
                                  accel_time=self.accel_time,
                                  blocking=False)
+
+        if joint_positions[5] == 1.0:
+            self.gripper.grasp()
+        else:
+            self.gripper.release()
 
     def set_moving_time(self, moving_time):
         self.moving_time = moving_time
@@ -222,11 +227,17 @@ class RXArm(InterbotixManipulatorXS):
                 self.core.pub_single.publish(self.gripper.gripper_command)
                 self.gripper.gripper_moving = False
 
-    def teach_position(self):
+    def teach_position_gripper_open(self):
         """!
-        @brief      Records the position of the arm.
+        @brief      Teaches the gripper to open.
         """
-        self.learned_positions.append(self.position_fb)
+        self.learned_positions.append([self.position_fb, 0.0])
+
+    def teach_position_gripper_close(self):
+        """!
+        @brief      Teaches the gripper to close.
+        """
+        self.learned_positions.append([self.position_fb, 1.0])
 
     def get_learned_positions(self):
         """!
