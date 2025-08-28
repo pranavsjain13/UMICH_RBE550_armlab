@@ -40,7 +40,7 @@ class StateMachine():
             [0.0,             0.0,       0.0,          0.0,        0.0,     0.0]]
 
     def set_waypoints(self, waypoints):
-        self.waypoints = waypoints.tolist()
+        self.waypoints = waypoints
         print(waypoints)
 
     def set_next_state(self, state):
