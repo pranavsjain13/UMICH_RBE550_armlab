@@ -231,15 +231,13 @@ class RXArm(InterbotixManipulatorXS):
         """!
         @brief      Teaches the gripper to open.
         """
-        np.append(self.position_fb, 0.0)
-        self.learned_positions.append(self.position_fb)
+        self.learned_positions.append(np.append(self.position_fb, 0.0))
 
     def teach_position_gripper_close(self):
         """!
         @brief      Teaches the gripper to close.
         """
-        np.append(self.position_fb, 1.0)
-        self.learned_positions.append(self.position_fb)
+        self.learned_positions.append(np.append(self.position_fb, 1.0))
 
     def get_learned_positions(self):
         """!
