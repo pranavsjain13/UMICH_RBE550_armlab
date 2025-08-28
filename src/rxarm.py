@@ -68,7 +68,7 @@ class RXArm(InterbotixManipulatorXS):
         """
         super().__init__(robot_model="rx200")
         self.joint_names = self.arm.group_info.joint_names
-        self.num_joints = 6
+        self.num_joints = 5
         # State
         self.initialized = False
         # Cmd
@@ -231,13 +231,15 @@ class RXArm(InterbotixManipulatorXS):
         """!
         @brief      Teaches the gripper to open.
         """
-        self.learned_positions.append(self.position_fb + [0.0])
+        self.position_fb.append(0.0)
+        self.learned_positions.append(self.position_fb)
 
     def teach_position_gripper_close(self):
         """!
         @brief      Teaches the gripper to close.
         """
-        self.learned_positions.append(self.position_fb + [1.0])
+        self.position_fb.append(1.0)
+        self.learned_positions.append(self.position_fb)
 
     def get_learned_positions(self):
         """!
