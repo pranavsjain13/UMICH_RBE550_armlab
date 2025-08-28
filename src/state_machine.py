@@ -40,7 +40,7 @@ class StateMachine():
             [0.0,             0.0,       0.0,          0.0,        0.0,     0.0]]
 
     def set_waypoints(self, waypoints):
-        self.waypoints = waypoints
+        self.waypoints = waypoints.tolist()
         print(waypoints)
 
     def set_next_state(self, state):
@@ -125,6 +125,7 @@ class StateMachine():
         self.rxarm.enable_torque()
         for point in self.waypoints:
             self.rxarm.set_positions(point)
+            print("Going to position: ", point)
             time.sleep(2)
             if self.next_state == "estop":
                 break
