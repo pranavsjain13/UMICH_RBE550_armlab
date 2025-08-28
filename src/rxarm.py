@@ -232,6 +232,12 @@ class RXArm(InterbotixManipulatorXS):
         """
         return self.learned_positions
 
+    def reset_learned_positions(self):
+        """!
+        @brief      Gets learned positions.
+        """
+        self.learned_positions = []
+
 class RXArmThread(QThread):
     """!
     @brief      This class describes a RXArm thread.
