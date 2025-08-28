@@ -84,6 +84,8 @@ class RXArm(InterbotixManipulatorXS):
         #POX params
         self.M_matrix, self.S_list = parse_pox_param_file(os.path.join(os.path.dirname(__file__), '../config/rx200_pox.csv'))
 
+        self.learned_positions = []
+
     def initialize(self):
         """!
         @brief      Initializes the RXArm from given configuration file.

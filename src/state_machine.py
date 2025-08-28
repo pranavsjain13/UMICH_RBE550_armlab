@@ -41,6 +41,7 @@ class StateMachine():
 
     def set_waypoints(self, waypoints):
         self.waypoints = waypoints
+        print(waypoints)
 
     def set_next_state(self, state):
         """!
