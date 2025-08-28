@@ -94,7 +94,7 @@ class Gui(QMainWindow):
         self.ui.btnUser3.setText('Execute')
         self.ui.btnUser3.clicked.connect(partial(nxt_if_arm_init, 'execute'))
         self.ui.btnUser4.setText('Stop Torque')
-        self.ui.btnUser4.clicked.connect(self.rxarm.disable_torque())
+        self.ui.btnUser4.clicked.connect(lambda: self.rxarm.disable_torque())
         self.ui.btnUser5.setText('Teach Position')
         self.ui.btnUser5.clicked.connect(lambda: self.rxarm.teach_position())
         self.ui.btnUser6.setText('Repeat Positions')
