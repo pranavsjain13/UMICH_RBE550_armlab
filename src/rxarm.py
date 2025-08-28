@@ -238,7 +238,7 @@ class RXArm(InterbotixManipulatorXS):
         """!
         @brief      Teaches the gripper to close.
         """
-        np.append(self.position_fb, 0.0)
+        np.append(self.position_fb, 1.0)
         self.learned_positions.append(self.position_fb)
 
     def get_learned_positions(self):
