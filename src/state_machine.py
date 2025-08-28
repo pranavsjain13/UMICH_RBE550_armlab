@@ -38,6 +38,9 @@ class StateMachine():
             [np.pi/2,         0.5,       0.3,     -np.pi/3,        0.0],
             [0.0,             0.0,       0.0,          0.0,        0.0]]
 
+    def set_waypoints(self, waypoints):
+        self.waypoints = waypoints
+
     def set_next_state(self, state):
         """!
         @brief      Sets the next state.
