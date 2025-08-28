@@ -112,6 +112,9 @@ class RXArm(InterbotixManipulatorXS):
                              blocking=False)
         self.gripper.release()
         self.initialized = True
+
+        self.learned_positions = []
+
         return self.initialized
 
     def sleep(self):
@@ -217,6 +220,17 @@ class RXArm(InterbotixManipulatorXS):
                 self.core.pub_single.publish(self.gripper.gripper_command)
                 self.gripper.gripper_moving = False
 
+    def teach_position(self):
+        """!
+        @brief      Records the position of the arm.
+        """
+        self.learned_positions.append(self.position_fb)
+
+    def get_learned_positions(self):
+        """!
+        @brief      Gets learned positions.
+        """
+        return self.learned_positions
 
 class RXArmThread(QThread):
     """!
