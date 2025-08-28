@@ -5,6 +5,7 @@ from PyQt5.QtCore import QThread, Qt, pyqtSignal, pyqtSlot, QTimer
 import time
 import numpy as np
 import rclpy
+from rxarm import RXArm
 
 class StateMachine():
     """!
@@ -116,7 +117,20 @@ class StateMachine():
               Make sure you respect estop signal
         """
         self.status_message = "State: Execute - Executing motion plan"
-        self.next_state = "idle"
+        self.current_state = "execute"
+        
+        #self.rxarm = RXArm()
+        self.rxarm.estop = False
+        self.rxarm.enable_torque()
+        for point in self.waypoints:
+            self.rxarm.set_positions(point)
+            time.sleep(2)
+            if self.next_state == "estop":
+                break
+        self.rxarm.sleep()
+        if not self.next_state == "estop":
+            self.next_state = "idle"
+
 
     def calibrate(self):
         """!
