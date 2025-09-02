@@ -69,20 +69,6 @@ $$
 \end{bmatrix}
 $$
 
-Question to consider:
-
-1) How do the matrices compare?
-
-The intrinsic k matrices are very similar between the factor calibration and our averaged calibration.
-
-2) Do you trust your own calibration or the factory calibration more?
-
-
-
-3) What are the sources of error and how large are they?
-
-Record your extrinsic matrix
-
 ## Checkpoint 2
 
 ## Checkpoint 3
