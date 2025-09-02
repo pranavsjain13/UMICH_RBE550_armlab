@@ -84,8 +84,6 @@ class RXArm(InterbotixManipulatorXS):
         #POX params
         self.M_matrix, self.S_list = parse_pox_param_file(os.path.join(os.path.dirname(__file__), '../config/rx200_pox.csv'))
 
-        self.learned_positions = []
-
     def initialize(self):
         """!
         @brief      Initializes the RXArm from given configuration file.
@@ -136,15 +134,10 @@ class RXArm(InterbotixManipulatorXS):
 
          @param      joint_angles  The joint angles
          """
-        self.arm.set_joint_positions(joint_positions[0:5],
+        self.arm.set_joint_positions(joint_positions,
                                  moving_time=self.moving_time,
                                  accel_time=self.accel_time,
                                  blocking=False)
-
-        if joint_positions[5] == 1.0:
-            self.gripper.grasp()
-        else:
-            self.gripper.release()
 
     def set_moving_time(self, moving_time):
         self.moving_time = moving_time
@@ -227,17 +220,11 @@ class RXArm(InterbotixManipulatorXS):
                 self.core.pub_single.publish(self.gripper.gripper_command)
                 self.gripper.gripper_moving = False
 
-    def teach_position_gripper_open(self):
+    def teach_position(self):
         """!
-        @brief      Teaches the gripper to open.
+        @brief      Records the position of the arm.
         """
-        self.learned_positions.append(np.append(self.position_fb, 0.0).tolist())
-
-    def teach_position_gripper_close(self):
-        """!
-        @brief      Teaches the gripper to close.
-        """
-        self.learned_positions.append(np.append(self.position_fb, 1.0).tolist())
+        self.learned_positions.append(self.position_fb)
 
     def get_learned_positions(self):
         """!
