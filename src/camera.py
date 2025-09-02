@@ -166,13 +166,12 @@ class Camera():
 
         @param      file  The file
         """
-        
         self.intrinsic_matrix = np.array([927.739446, 0 ,618.417519,
                                              0, 926.716809, 370.891777,
                                              0, 0, 1.0], dtype=DTYPE).reshape((3, 3))
         self.extrinsic_matrix_inv = np.array([1,0,0, 50,
                                             0, -1, 0, 275,
-                                            0, 0, -1, 990, # 
+                                            0, 0, -1, 990, 
                                             0, 0, 0, 1], dtype=DTYPE).reshape((4, 4))
         self.extrinsic_matrix = np.linalg.pinv(self.extrinsic_matrix_inv)
 
