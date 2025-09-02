@@ -28,19 +28,20 @@ class StateMachine():
         self.current_state = "idle"
         self.next_state = "idle"
         self.waypoints = [
-            [-np.pi/2,       -0.5,      -0.3,          0.0,        0.0],
-            [0.75*-np.pi/2,   0.5,       0.3,     -np.pi/3,    np.pi/2],
-            [0.5*-np.pi/2,   -0.5,      -0.3,      np.pi/2,        0.0],
-            [0.25*-np.pi/2,   0.5,       0.3,     -np.pi/3,    np.pi/2],
-            [0.0,             0.0,       0.0,          0.0,        0.0],
-            [0.25*np.pi/2,   -0.5,      -0.3,          0.0,    np.pi/2],
-            [0.5*np.pi/2,     0.5,       0.3,     -np.pi/3,        0.0],
-            [0.75*np.pi/2,   -0.5,      -0.3,          0.0,    np.pi/2],
-            [np.pi/2,         0.5,       0.3,     -np.pi/3,        0.0],
-            [0.0,             0.0,       0.0,          0.0,        0.0]]
+            [-np.pi/2,       -0.5,      -0.3,          0.0,        0.0,     0.0],
+            [0.75*-np.pi/2,   0.5,       0.3,     -np.pi/3,    np.pi/2,     0.0],
+            [0.5*-np.pi/2,   -0.5,      -0.3,      np.pi/2,        0.0,     0.0],
+            [0.25*-np.pi/2,   0.5,       0.3,     -np.pi/3,    np.pi/2,     0.0],
+            [0.0,             0.0,       0.0,          0.0,        0.0,     0.0],
+            [0.25*np.pi/2,   -0.5,      -0.3,          0.0,    np.pi/2,     0.0],
+            [0.5*np.pi/2,     0.5,       0.3,     -np.pi/3,        0.0,     0.0],
+            [0.75*np.pi/2,   -0.5,      -0.3,          0.0,    np.pi/2,     0.0],
+            [np.pi/2,         0.5,       0.3,     -np.pi/3,        0.0,     0.0],
+            [0.0,             0.0,       0.0,          0.0,        0.0,     0.0]]
 
     def set_waypoints(self, waypoints):
         self.waypoints = waypoints
+        print(waypoints)
 
     def set_next_state(self, state):
         """!
@@ -124,6 +125,7 @@ class StateMachine():
         self.rxarm.enable_torque()
         for point in self.waypoints:
             self.rxarm.set_positions(point)
+            print("Going to position: ", point)
             time.sleep(2)
             if self.next_state == "estop":
                 break
