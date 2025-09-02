@@ -18,7 +18,6 @@ from sensor_msgs.msg import Image, CameraInfo
 from apriltag_msgs.msg import *
 from cv_bridge import CvBridge, CvBridgeError
 
-
 class Camera():
     """!
     @brief      This class describes a camera.
@@ -55,6 +54,8 @@ class Camera():
         self.block_detections = np.array([])
 
         self.loadCameraCalibration()
+
+
     def processVideoFrame(self):
         """!
         @brief      Process a video frame
@@ -169,11 +170,11 @@ class Camera():
         """
         self.intrinsic_matrix = np.array([927.739446, 0 ,618.417519,
                                              0, 926.716809, 370.891777,
-                                             0, 0, 1.0], dtype=DTYPE).reshape((3, 3))
+                                             0, 0, 1.0], dtype=np.float32).reshape((3, 3))
         self.extrinsic_matrix_inv = np.array([1,0,0, 50,
                                             0, -1, 0, 275,
                                             0, 0, -1, 990, 
-                                            0, 0, 0, 1], dtype=DTYPE).reshape((4, 4))
+                                            0, 0, 0, 1], dtype=np.float32).reshape((4, 4))
         self.extrinsic_matrix = np.linalg.pinv(self.extrinsic_matrix_inv)
 
         self.intrinsic_matrix_inv = np.linalg.pinv(self.intrinsic_matrix)
