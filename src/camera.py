@@ -54,6 +54,7 @@ class Camera():
         self.block_contours = np.array([])
         self.block_detections = np.array([])
 
+        self.loadCameraCalibration()
     def processVideoFrame(self):
         """!
         @brief      Process a video frame
@@ -158,7 +159,7 @@ class Camera():
         print(cv2.getAffineTransform(pts1, pts2))
         return cv2.getAffineTransform(pts1, pts2)
 
-    def loadCameraCalibration(self, file=None):
+    def loadCameraCalibration(self):
         """!
         @brief      Load camera intrinsic matrix from file.
 
