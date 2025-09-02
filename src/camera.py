@@ -158,7 +158,7 @@ class Camera():
         print(cv2.getAffineTransform(pts1, pts2))
         return cv2.getAffineTransform(pts1, pts2)
 
-     def loadCameraCalibration(self, file=None):
+    def loadCameraCalibration(self, file=None):
         """!
         @brief      Load camera intrinsic matrix from file.
 
