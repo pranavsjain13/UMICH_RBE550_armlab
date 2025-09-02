@@ -148,7 +148,7 @@ class RXArm(InterbotixManipulatorXS):
     def disable_torque(self):
         """!
         @brief      Disables the torque and estops.
-        """status_message
+        """
         self.core.robot_set_motor_registers('group', 'all', 'Torque_Enable', 0)
 
     def enable_torque(self):
