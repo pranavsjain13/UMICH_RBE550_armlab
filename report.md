@@ -51,7 +51,9 @@ Own Calibration 5:
 ]
 
 Average Calibration:
-[]
+[927.739446, 0 ,618.417519,
+ 0, 926.716809, 370.891777,
+ 0, 0, 1.0]
 
 Question to consider:
 1) How do the matrices compare?
