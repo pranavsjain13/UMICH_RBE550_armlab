@@ -147,7 +147,7 @@ class StateMachine():
 
         if len(camera.tag_detections.detections) < 4:
             self.next_state = "idle"
-            self.camera.isCalibrated = False
+            self.camera_calibrated = False
             print("Calibration failed: less than 4 tags detected.")
             return False
 
@@ -174,7 +174,7 @@ class StateMachine():
         self.camera.extrinsic_matrix = np.row_stack((extrinsic_temp, extrinsic_pad))  # 4x4
         self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
         
-        self.camera.isCalibrated = True
+        self.camera_calibrated = True
 
         self.next_state = "idle"
         self.status_message = "Calibration successed: Completed Calibration"

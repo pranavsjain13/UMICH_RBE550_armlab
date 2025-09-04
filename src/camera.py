@@ -41,7 +41,6 @@ class Camera():
         self.intrinsic_matrix = np.eye(3)
         self.extrinsic_matrix = np.eye(4)
         self.extrinsic_matrix_inv = np.eye(4)
-        self.camera.isCalibrated = False
         self.last_click = np.array([0, 0]) # This contains the last clicked position
         self.new_click = False # This is automatically set to True whenever a click is received. Set it to False yourself after processing a click
         self.rgb_click_points = np.zeros((5, 2), int)
