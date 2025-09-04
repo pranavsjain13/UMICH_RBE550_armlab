@@ -134,7 +134,7 @@ class RXArm(InterbotixManipulatorXS):
 
          @param      joint_angles  The joint angles
          """
-        self.arm.set_joint_positions(joint_positions,
+        self.arm.set_joint_positions(joint_positions[0:5],
                                  moving_time=self.moving_time,
                                  accel_time=self.accel_time,
                                  blocking=False)
