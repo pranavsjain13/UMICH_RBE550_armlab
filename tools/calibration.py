@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import numpy as np
-
+import cv2
 # ============================= Input =============================
 # (u, v, depth)   <- set depth to np.nan to ignore that point in 3D-3D alignment
 pix_depth = np.array([
@@ -8,7 +8,7 @@ pix_depth = np.array([
     [849.0, 367.0, 1007.0],
     [389.0, 363.0, 1010.0],
     [528.0, 364.0, 1007.0],
-    [1020.0, 588.0, 1055.0],   # if unknown, use np.nan
+    [1020.0,588.0, 1055.0],  
     [929.0, 586.0, 1059.0],
     [309.0, 585.0, 1065.0],
     [285.0, 173.0,  970.0],
