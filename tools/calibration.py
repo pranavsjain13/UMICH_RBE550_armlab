@@ -13,6 +13,9 @@ pix_depth = np.array([
     [309.0, 585.0, 1065.0],
     [285.0, 173.0,  970.0],
     [857.0, 228.0,  976.0],
+    [620, 519, 983],
+    [619,366,1007],
+    [389,317,1001]
 ], dtype=np.float64)
 
 # Target/world (X', Y', Z')
@@ -26,6 +29,9 @@ world_mm = np.array([
     [-350.0,  -75.0,  0.0],
     [-350.0,  375.0,  0.0],
     [ 250.0,  325.0,  0.0],
+    [0.0, 0.0, 0.0],
+    [0.0, 125.0, 0.0],
+    [-250, 225, 0.0],
 ], dtype=np.float64)
 
 # Intrinsics
@@ -86,7 +92,7 @@ def solve_3d3d(world, uv, z, K):
 def solve_pnp(world, uv, K, dist):
     ok, rvec, tvec, inliers = cv2.solvePnPRansac(
         world, uv, K, dist, flags=cv2.SOLVEPNP_ITERATIVE,
-        iterationsCount=2000, reprojectionError=2.0, confidence=0.999
+        iterationsCount=100, reprojectionError=2.0, confidence=0.90
     )
     if not ok:
         raise RuntimeError("solvePnPRansac failed")
