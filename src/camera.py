@@ -171,10 +171,10 @@ class Camera():
         self.intrinsic_matrix = np.array([927.739446, 0 ,618.417519,
                                              0, 926.716809, 370.891777,
                                              0, 0, 1.0], dtype=np.float32).reshape((3, 3))
-        self.extrinsic_matrix_inv = np.array([   0.999992,    0.002595,   -0.002895,   -7.16024,
-                                                0.003056,   -0.985025,    0.172384,  162.812983,
-                                                 -0.002404,   -0.172392,   -0.985026, 1034.114728,
-                                                0.,          0.,          0.,          1.,      ], dtype=np.float32).reshape((4, 4))
+        self.extrinsic_matrix_inv = np.array([   1,  0.0000000,  0,    0,
+                                                0.0000000,  -0.9848077, -0.1736482,  325,
+                                                0,  0.1736482, -0.9848077, 990,
+                                                0,          0,          0,          1      ], dtype=np.float32).reshape((4, 4))
 
         self.extrinsic_matrix = np.linalg.pinv(self.extrinsic_matrix_inv)
 
