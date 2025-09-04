@@ -2,8 +2,10 @@
 
 ## Checkpoint 1
 
-### Joint States for Cycle Task
+### Teach-And-Repeat
 
+Video: https://drive.google.com/file/d/1F_DkhIZXKCSVanIfo5zCgXr0tdaaLNcB/view?usp=share_link
+Joint States for Cycle Task:
 ![Joint States Graph](CP1.3_joint_states_graph.png)
 
 ### Intrinsics Calibration
