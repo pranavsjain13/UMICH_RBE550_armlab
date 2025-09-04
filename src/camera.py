@@ -232,25 +232,24 @@ class Camera():
         """
         modified_image = self.VideoFrame.copy()
         # Write your code here
-        for det in getattr(msg, "detections", []):
+        for det in msg.detections:
             tag_id = int(det.id)
 
-            c = getattr(det, "centre", None)
+            c = det.centre
             if c is not None:
                 cx, cy = int(round(c.x)), int(round(c.y))
                 cv2.drawMarker(modified_image, (cx, cy), (0, 255, 255),
                             markerType=cv2.MARKER_CROSS, markerSize=16, thickness=2)
-                cv2.putText(modified_image, f"ID:{tag_id}", (cx + 6, cy - 6),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2, cv2.LINE_AA)
+                cv2.putText(modified_image, f"ID:{tag_id}", (cx, cy - 30),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 0), 2, cv2.LINE_AA)
 
-            corners = getattr(det, "corners", [])
+            corners = det.corners
             if len(corners) >= 4:
                 pts = np.array([[int(round(p.x)), int(round(p.y))] for p in corners[:4]], dtype=np.int32)
-                cv2.polylines(modified_image, [pts], isClosed=True, color=(255, 0, 0), thickness=2)
+                cv2.polylines(modified_image, [pts], isClosed=True, color=(0, 0, 255), thickness=2)
 
                 for (px, py) in pts:
-                    cv2.circle(modified_image, (px, py), 3, (255, 0, 0), -1)
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 0, 0), 2, cv2.LINE_AA)
+                    cv2.circle(modified_image, (px, py), 3, (0, 0, 255), -1)
         self.TagImageFrame = modified_image
 
 class ImageListener(Node):
