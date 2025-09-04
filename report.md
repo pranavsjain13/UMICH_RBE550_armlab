@@ -6,6 +6,8 @@
 
 ![Joint States Graph](CP1.3_joint_states_graph.png)
 
+### Calibration
+
 Factory Calibration:
 $$
 \begin{bmatrix}
@@ -68,6 +70,17 @@ $$
 0.0        & 0.0        & 1.0
 \end{bmatrix}
 $$
+
+(a) Both are very close. The factory calibration has focal lengths around 912 px, while the one we measured gives around 927 px. Principal points (cx, cy) also differ slightly. Overall they are consistent.
+
+(b) Usually factory calibration is more precise.
+
+(c) Errors might come from imperfect corner detection, lens distortion not fully corrected, noise, and so on. As stated in (a), the differences here are small (≈1–2% in focal length, ≈10–20 pixels in principal point)
+
+### Extrinsic calibration
+
+Extrinsic matrix:
+
 
 ## Checkpoint 2
 
