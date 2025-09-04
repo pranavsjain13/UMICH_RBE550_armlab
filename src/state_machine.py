@@ -145,26 +145,21 @@ class StateMachine():
 
         self.current_state = "calibrate"
 
-        if len(camera.tag_detections.detections) < 4:
+        if len(self.camera.tag_detections.detections) < 4:
             self.next_state = "idle"
             self.camera_calibrated = False
             print("Calibration failed: less than 4 tags detected.")
             return False
 
-
-        detectionPoints = np.zeros((4, 3), dtype=np.float32)
+        detectionPoints = np.zeros((4, 2), dtype=np.float32)
 
         for detection in self.camera.tag_detections.detections:
-            detectionPoints[detection.id[0] - 1, 0] = detection.pose.pose.pose.position.x * 1000
-            detectionPoints[detection.id[0] - 1, 1] = detection.pose.pose.pose.position.y * 1000
-            detectionPoints[detection.id[0] - 1, 2] = detection.pose.pose.pose.position.z * 1000
+            detectionPoints[detection.id[0] - 1, 0] = detection.centre.x 
+            detectionPoints[detection.id[0] - 1, 1] = detection.centre.y 
 
-        imagePoints = np.matmul(self.camera.extrinsic_matrix, detectionPoints.T).T
-        
-        imagePoints = imagePoints[:, 0:2] / imagePoints[:, 2].reshape((4, 1))
         objectPoints = np.array([[-250, -25, 0], [250, -25, 0], [250, 275, 0], [-250, 275, 0]], dtype=float32)
 
-        retval, rvec, tvec = cv2.solvePnP(objectPoints, imagePoints, self.camera.intrinsic_matrix, None)
+        retval, rvec, tvec = cv2.solvePnP(objectPoints, detectionPoints, self.camera.intrinsic_matrix, None)
         rmat, _ = cv2.Rodrigues(rvec)
         tvec = tvec.astype(np.float32)
         tvec = tvec + np.array([0, 0, -25], dtype=np.float32).reshape(3, 1)
