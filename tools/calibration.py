@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import numpy as np
-import cv2
 
 # ============================= Input =============================
 # (u, v, depth)   <- set depth to np.nan to ignore that point in 3D-3D alignment
@@ -31,9 +30,9 @@ world_mm = np.array([
 
 # Intrinsics
 K = np.array([
-    [927.739446,     0.0, 618.417519],
-    [    0.0,   926.716809, 370.891777],
-    [    0.0,        0.0,        1.0 ],
+    [927.739446,   0.0,       618.417519],
+    [0.0,          926.716809, 370.891777],
+    [0.0,          0.0,         1.0     ],
 ], dtype=np.float64)
 dist = np.zeros((5, 1), dtype=np.float64)
 
