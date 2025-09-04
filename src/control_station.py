@@ -216,6 +216,7 @@ class Gui(QMainWindow):
             self.ui.SliderFrame.setEnabled(False)
             self.ui.chk_directcontrol.setChecked(False)
 
+    
     def trackMouse(self, mouse_event):
         """!
         @brief      Show the mouse position in GUI
@@ -234,7 +235,11 @@ class Gui(QMainWindow):
             z = self.camera.DepthFrameRaw[pt.y()][pt.x()]
             self.ui.rdoutMousePixels.setText("(%.0f,%.0f,%.0f)" %
                                              (pt.x(), pt.y(), z))
-            self.ui.rdoutMouseWorld.setText("(-,-,-)")
+
+            world_pos = self.camera.coord_pixel_to_world(pt.x(), pt.y(), z)
+            # self.ui.rdoutMouseWorld.setText("(-,-,-)")
+            self.ui.rdoutMouseWorld.setText("(%.0f,%.0f,%.0f)" %
+                                             (world_pos[0], world_pos[1], world_pos[2]))
 
     def calibrateMousePress(self, mouse_event):
         """!

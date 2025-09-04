@@ -18,7 +18,6 @@ from sensor_msgs.msg import Image, CameraInfo
 from apriltag_msgs.msg import *
 from cv_bridge import CvBridge, CvBridgeError
 
-
 class Camera():
     """!
     @brief      This class describes a camera.
@@ -53,6 +52,9 @@ class Camera():
         """ block info """
         self.block_contours = np.array([])
         self.block_detections = np.array([])
+
+        self.loadCameraCalibration()
+
 
     def processVideoFrame(self):
         """!
@@ -158,7 +160,7 @@ class Camera():
         print(cv2.getAffineTransform(pts1, pts2))
         return cv2.getAffineTransform(pts1, pts2)
 
-    def loadCameraCalibration(self, file):
+    def loadCameraCalibration(self):
         """!
         @brief      Load camera intrinsic matrix from file.
 
@@ -166,7 +168,25 @@ class Camera():
 
         @param      file  The file
         """
-        pass
+        self.intrinsic_matrix = np.array([927.739446, 0 ,618.417519,
+                                             0, 926.716809, 370.891777,
+                                             0, 0, 1.0], dtype=np.float32).reshape((3, 3))
+        self.extrinsic_matrix_inv = np.array([   1,  0.0000000,  0,    0,
+                                                0.0000000,  -0.9848077, -0.1736482,  325,
+                                                0,  0.1736482, -0.9848077, 990,
+                                                0,          0,          0,          1      ], dtype=np.float32).reshape((4, 4))
+
+        self.extrinsic_matrix = np.linalg.pinv(self.extrinsic_matrix_inv)
+
+        self.intrinsic_matrix_inv = np.linalg.pinv(self.intrinsic_matrix)
+
+    def coord_pixel_to_world(self, u, v, z):
+        index = np.array([u, v, 1]).reshape((3,1))
+        pos_camera = z * np.matmul(self.intrinsic_matrix_inv, index)
+        temp_pos = np.array([pos_camera[0][0], pos_camera[1][0], pos_camera[2][0], 1]).reshape((4,1))
+        world_pos = np.matmul(self.extrinsic_matrix_inv, temp_pos)
+        return world_pos.flatten()[:3]
+
 
     def blockDetector(self):
         """!
