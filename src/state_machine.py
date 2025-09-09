@@ -198,11 +198,12 @@ class StateMachine():
         self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
         """
 
-        def recover_homogeneous_transform_svd(m, d):
+        def recover_homogeneous_transform_svd_modified(m, d):
             ''' 
             finds the rigid body transform that maps m to d: 
             d == np.dot(m,R) + T
             http://graphics.stanford.edu/~smr/ICP/comparison/eggert_comparison_mva97.pdf
+            This modification recalculates R after finding T, which is technically incorrect but in practice works
             '''
             # calculate the centroid for each set of points
             d_bar = np.sum(d, axis=0) / np.shape(d)[0]
@@ -214,16 +215,22 @@ class StateMachine():
             [U, S, V] = np.linalg.svd(H)
 
             R = np.matmul(V, np.transpose(U))
+
+            # Get translation
+            T = d_bar - np.dot(m_bar, R)
+
             # if det(R) is -1, we've made a reflection, not a rotation
             # fix it by negating the 3rd column of V
             if np.linalg.det(R) < 0:
                 V = [1, 1, -1] * V
                 R = np.matmul(V, np.transpose(U))
-            T = d_bar - np.dot(m_bar, R)
-            return np.transpose(np.column_stack((np.row_stack((R, T)), (0, 0, 0, 1))))
+
+            T = np.transpose(np.column_stack((np.row_stack((R, T)), (0, 0, 0, 1))))
+
+            return T
 
 
-        homogenous_transform = recover_homogeneous_transform_svd(objectPoints, detectionPoints)
+        homogenous_transform = recover_homogeneous_transform_svd_modified(objectPoints, detectionPoints)
         self.camera.extrinsic_matrix = homogenous_transform[:3, :]
         self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
 
