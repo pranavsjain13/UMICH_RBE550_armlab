@@ -6,6 +6,7 @@ import time
 import numpy as np
 import rclpy
 from rxarm import RXArm
+import cv2
 
 class StateMachine():
     """!
@@ -169,19 +170,19 @@ class StateMachine():
         cy = self.camera.intrinsic_matrix[1, 2]
 
         for detection in self.camera.tag_detections.detections:
-            detectionPoints_xy[detection.id[0] - 1, 0] = int(detection.centre.x) 
-            detectionPoints_xy[detection.id[0] - 1, 1] = int(detection.centre.y) 
+            detectionPoints_xy[detection.id - 1, 0] = detection.centre.x
+            detectionPoints_xy[detection.id - 1, 1] = detection.centre.y
 
-            detectionPoints[detection.id[0] - 1, 2] = self.camera.DepthFrameRaw[detectionPoints_xy[detection.id[0] - 1, 1], detectionPoints_xy[detection.id[0] - 1, 0]]
-            detectionPoints[detection.id[0] - 1, 0] = (detectionPoints_xy[detection.id[0] - 1, 0] - cx) / fx
-            detectionPoints[detection.id[0] - 1, 1] = (detectionPoints_xy[detection.id[0] - 1, 1] - cy) / fy
+            detectionPoints[detection.id - 1, 2] = self.camera.DepthFrameRaw[int(detectionPoints_xy[detection.id - 1, 1]), int(detectionPoints_xy[detection.id - 1, 0])]
+            detectionPoints[detection.id - 1, 0] = (detectionPoints_xy[detection.id - 1, 0] - cx) / fx
+            detectionPoints[detection.id - 1, 1] = (detectionPoints_xy[detection.id - 1, 1] - cy) / fy
              
 
         objectPoints = np.array(
-            [[250, -25, 0], 
+            [[-250, -25, 0],
+             [250, -25, 0], 
             [250, 275, 0],
-            [-250, 275, 0],
-            [-250, -25, 0]], dtype=float32)
+            [-250, 275, 0]], dtype=np.float32)+0
 
         print("Detected points (2D): ", detectionPoints_xy)
         print("Detected points (2D+d): ", detectionPoints)

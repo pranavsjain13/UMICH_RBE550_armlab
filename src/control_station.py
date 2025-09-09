@@ -242,7 +242,7 @@ class Gui(QMainWindow):
 
             z_fixed = self.camera.DepthFrameRaw[y_fixed][x_fixed]
             self.ui.rdoutMousePixels.setText("(%.0f,%.0f,%.0f)" %
-                                                (pt.x(), pt.y(), z))
+                                                (pt.x(), pt.y(), z_fixed))
             # self.ui.rdoutMouseWorld.setText("(-,-,-)")
             world_pos = self.camera.coord_pixel_to_world(x_fixed, y_fixed, z_fixed)
             self.ui.rdoutMouseWorld.setText("(%.0f,%.0f,%.0f)" %
