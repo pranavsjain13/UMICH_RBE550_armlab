@@ -232,14 +232,22 @@ class Gui(QMainWindow):
 
         pt = mouse_event.pos()
         if self.camera.DepthFrameRaw.any() != 0:
-            z = self.camera.DepthFrameRaw[pt.y()][pt.x()]
-            self.ui.rdoutMousePixels.setText("(%.0f,%.0f,%.0f)" %
-                                             (pt.x(), pt.y(), z))
+            x_fixed, y_fixed = pt.x(), pt.y()
+            if self.camera.homography is not None:
+                homography_inv = np.linalg.inv(self.camera.homography)
+                pt_raw = np.array([pt.x(), pt.y(), 1])
+                pt_raw = np.dot(homography_inv, pt_raw)
+                pt_raw = pt_raw / pt_raw[2]
+                x_fixed, y_fixed = int(pt_raw[0]), int(pt_raw[1])
 
-            world_pos = self.camera.coord_pixel_to_world(pt.x(), pt.y(), z)
+            z_fixed = self.camera.DepthFrameRaw[y_fixed][x_fixed]
+            self.ui.rdoutMousePixels.setText("(%.0f,%.0f,%.0f)" %
+                                                (pt.x(), pt.y(), z_fixed))
             # self.ui.rdoutMouseWorld.setText("(-,-,-)")
+            world_pos = self.camera.coord_pixel_to_world(x_fixed, y_fixed, z_fixed)
             self.ui.rdoutMouseWorld.setText("(%.0f,%.0f,%.0f)" %
-                                             (world_pos[0], world_pos[1], world_pos[2]))
+                                                (world_pos[0], world_pos[1], world_pos[2]))
+
 
     def calibrateMousePress(self, mouse_event):
         """!
