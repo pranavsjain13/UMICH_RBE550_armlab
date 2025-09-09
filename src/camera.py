@@ -40,6 +40,7 @@ class Camera():
         self.camera_calibrated = False
         self.intrinsic_matrix = np.eye(3)
         self.extrinsic_matrix = np.eye(4)
+        self.extrinsic_matrix_inv = np.eye(4)
         self.last_click = np.array([0, 0]) # This contains the last clicked position
         self.new_click = False # This is automatically set to True whenever a click is received. Set it to False yourself after processing a click
         self.rgb_click_points = np.zeros((5, 2), int)
@@ -54,7 +55,7 @@ class Camera():
         self.block_detections = np.array([])
 
         self.loadCameraCalibration()
-
+        self.homography = None
 
     def processVideoFrame(self):
         """!
@@ -171,19 +172,21 @@ class Camera():
         self.intrinsic_matrix = np.array([927.739446, 0 ,618.417519,
                                              0, 926.716809, 370.891777,
                                              0, 0, 1.0], dtype=np.float32).reshape((3, 3))
-        self.extrinsic_matrix_inv = np.array([   1,  0.0000000,  0,    0,
+        if not self.camera_calibrated:
+            self.extrinsic_matrix_inv = np.array([   1,  0.0000000,  0,    0,
                                                 0.0000000,  -0.9848077, -0.1736482,  325,
                                                 0,  0.1736482, -0.9848077, 990,
                                                 0,          0,          0,          1      ], dtype=np.float32).reshape((4, 4))
 
-        self.extrinsic_matrix = np.linalg.pinv(self.extrinsic_matrix_inv)
-
+            self.extrinsic_matrix = np.linalg.pinv(self.extrinsic_matrix_inv)
+        
         self.intrinsic_matrix_inv = np.linalg.pinv(self.intrinsic_matrix)
 
     def coord_pixel_to_world(self, u, v, z):
         index = np.array([u, v, 1]).reshape((3,1))
         pos_camera = z * np.matmul(self.intrinsic_matrix_inv, index)
         temp_pos = np.array([pos_camera[0][0], pos_camera[1][0], pos_camera[2][0], 1]).reshape((4,1))
+        print("Extrinsic Matrix Inverse: ", self.extrinsic_matrix_inv)
         world_pos = np.matmul(self.extrinsic_matrix_inv, temp_pos)
         return world_pos.flatten()[:3]
 
@@ -232,7 +235,23 @@ class Camera():
         """
         modified_image = self.VideoFrame.copy()
         # Write your code here
+        for det in msg.detections:
+            tag_id = int(det.id)
+            c = det.centre
+        
+            if c is not None:
+                cx, cy = int(round(c.x)), int(round(c.y))
+                # cv2.drawMarker(modified_image, (cx, cy), (0, 255, 0),
+                #             markerType=cv2.MARKER_CROSS, markerSize=16, thickness=2)
+                cv2.circle(modified_image, (cx, cy), 3, (0, 255, 0), -1)
+                cv2.putText(modified_image, f"ID:{tag_id}", (cx + 20, cy - 20),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 0), 2, cv2.LINE_AA)
 
+            corners = det.corners
+            if len(corners) >= 4:
+                pts = np.array([[int(round(p.x)), int(round(p.y))] for p in corners[:4]], dtype=np.int32)
+                cv2.polylines(modified_image, [pts], isClosed=True, color=(0, 0, 255), thickness=2)
+                    
         self.TagImageFrame = modified_image
 
 class ImageListener(Node):
@@ -249,7 +268,14 @@ class ImageListener(Node):
         except CvBridgeError as e:
             print(e)
         self.camera.VideoFrame = cv_image
-
+        # print(self.camera.homography)
+        # print(self.camera.camera_calibrated)
+        if self.camera.homography is None or not self.camera.camera_calibrated:
+            return
+        # print("homography")
+        height, width = cv_image.shape[:2]
+        transformed_image = cv2.warpPerspective(cv_image, self.camera.homography, (width, height))
+        self.camera.VideoFrame = transformed_image
 
 class TagDetectionListener(Node):
     def __init__(self, topic, camera):
