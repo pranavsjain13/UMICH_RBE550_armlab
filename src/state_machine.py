@@ -223,11 +223,11 @@ class StateMachine():
             return np.transpose(np.column_stack((np.row_stack((R, T)), (0, 0, 0, 1))))
 
 
-        homogenous_transform = recover_homogeneous_transform_svd_modified(objectPoints, detectionPoints)
+        homogenous_transform = recover_homogeneous_transform_svd(objectPoints, detectionPoints)
         self.camera.extrinsic_matrix = homogenous_transform[:3, :]
         self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
 
-        
+
 
         self.camera.camera_calibrated = True
 
