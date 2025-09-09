@@ -187,16 +187,47 @@ class StateMachine():
         print("Detected points (2D): ", detectionPoints_xy)
         print("Detected points (2D+d): ", detectionPoints)
         print("Object points (3D): ", objectPoints)
-
+        """
         retval, rvec, tvec = cv2.solvePnP(objectPoints, detectionPoints_xy, self.camera.intrinsic_matrix, None, flags=cv2.SOLVEPNP_IPPE)
         rmat, _ = cv2.Rodrigues(rvec)
         tvec = tvec.astype(np.float32)
-        tvec = tvec + np.array([0, 0, -25], dtype=np.float32).reshape(3, 1)
 
         extrinsic_temp = np.column_stack((rmat.astype(np.float32), tvec))    # 3x4
         extrinsic_pad  = np.array([0, 0, 0, 1], dtype=np.float32)
         self.camera.extrinsic_matrix = np.row_stack((extrinsic_temp, extrinsic_pad))  # 4x4
         self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
+        """
+
+        def recover_homogeneous_transform_svd(m, d):
+            ''' 
+            finds the rigid body transform that maps m to d: 
+            d == np.dot(m,R) + T
+            http://graphics.stanford.edu/~smr/ICP/comparison/eggert_comparison_mva97.pdf
+            '''
+            # calculate the centroid for each set of points
+            d_bar = np.sum(d, axis=0) / np.shape(d)[0]
+            m_bar = np.sum(m, axis=0) / np.shape(m)[0]
+
+            # we are using row vectors, so tanspose the first one
+            # H should be 3x3, if it is not, we've done this wrong
+            H = np.dot(np.transpose(d - d_bar), m - m_bar)
+            [U, S, V] = np.linalg.svd(H)
+
+            R = np.matmul(V, np.transpose(U))
+            # if det(R) is -1, we've made a reflection, not a rotation
+            # fix it by negating the 3rd column of V
+            if np.linalg.det(R) < 0:
+                V = [1, 1, -1] * V
+                R = np.matmul(V, np.transpose(U))
+            T = d_bar - np.dot(m_bar, R)
+            return np.transpose(np.column_stack((np.row_stack((R, T)), (0, 0, 0, 1))))
+
+
+        homogenous_transform = recover_homogeneous_transform_svd_modified(objectPoints, detectionPoints)
+        self.camera.extrinsic_matrix = homogenous_transform[:3, :]
+        self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
+
+        
 
         self.camera.camera_calibrated = True
 
