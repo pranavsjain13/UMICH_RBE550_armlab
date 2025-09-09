@@ -10,7 +10,7 @@ import cv2
 
 class StateMachine():
     """!
-    @brief      This class describes a state machine.
+    @brief      This class describes self.camera.camera_calibrateda state machine.
 
                 TODO: Add states and state functions to this class to implement all of the required logic for the armlab
     """
@@ -40,11 +40,11 @@ class StateMachine():
             [np.pi/2,         0.5,       0.3,     -np.pi/3,        0.0,     0.0],
             [0.0,             0.0,       0.0,          0.0,        0.0,     0.0]]
 
-        self.remap_pts = [
-            [900, 550],
-            [900, 200], 
-            [350, 200], 
-            [350, 550],  
+        self.remap_pts = [ 
+            [350, 540],  
+            [900, 540],
+            [900, 230], 
+            [350, 230],
         ]
 
     def set_waypoints(self, waypoints):
@@ -157,7 +157,7 @@ class StateMachine():
 
         if len(self.camera.tag_detections.detections) < 4:
             self.next_state = "idle"
-            self.camera_calibrated = False
+            self.camera.camera_calibrated = False
             print("Calibration failed: less than 4 tags detected.")
             return False
 
@@ -197,8 +197,8 @@ class StateMachine():
         extrinsic_pad  = np.array([0, 0, 0, 1], dtype=np.float32)
         self.camera.extrinsic_matrix = np.row_stack((extrinsic_temp, extrinsic_pad))  # 4x4
         self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
-        
-        self.camera_calibrated = True
+
+        self.camera.camera_calibrated = True
 
         print("Extrinsic matrix: ", self.camera.extrinsic_matrix)
 

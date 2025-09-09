@@ -267,12 +267,14 @@ class ImageListener(Node):
         except CvBridgeError as e:
             print(e)
         self.camera.VideoFrame = cv_image
-        if not hasattr(self.camera, 'homography') or self.camera.homography is None or not self.camera.camera_calibrated:
+        print(self.camera.homography)
+        print(self.camera.camera_calibrated)
+        if self.camera.homography is None or not self.camera.camera_calibrated:
             return
-            print("homography")
-            height, width = cv_image.shape[:2]
-            transformed_image = cv2.warpPerspective(cv_image, self.camera.homography, (width, height))
-            self.camera.VideoFrame = transformed_image
+        print("homography")
+        height, width = cv_image.shape[:2]
+        transformed_image = cv2.warpPerspective(cv_image, self.camera.homography, (width, height))
+        self.camera.VideoFrame = transformed_image
 
 class TagDetectionListener(Node):
     def __init__(self, topic, camera):
