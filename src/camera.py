@@ -266,9 +266,9 @@ class ImageListener(Node):
             cv_image = self.bridge.imgmsg_to_cv2(data, data.encoding)
         except CvBridgeError as e:
             print(e)
+        self.camera.VideoFrame = cv_image
         if not hasattr(self.camera, 'homography') or self.camera.homography is None or not self.camera.camera_calibrated:
-            self.camera.VideoFrame = cv_image
-        else:
+            print("homography")
             height, width = cv_image.shape[:2]
             transformed_image = cv2.warpPerspective(cv_image, self.camera.homography, (width, height))
             self.camera.VideoFrame = transformed_image
