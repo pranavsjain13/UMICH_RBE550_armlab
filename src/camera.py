@@ -268,6 +268,7 @@ class ImageListener(Node):
             print(e)
         self.camera.VideoFrame = cv_image
         if not hasattr(self.camera, 'homography') or self.camera.homography is None or not self.camera.camera_calibrated:
+            return
             print("homography")
             height, width = cv_image.shape[:2]
             transformed_image = cv2.warpPerspective(cv_image, self.camera.homography, (width, height))
