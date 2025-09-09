@@ -55,7 +55,7 @@ class Camera():
         self.block_detections = np.array([])
 
         self.loadCameraCalibration()
-
+        self.homography = None
 
     def processVideoFrame(self):
         """!
@@ -180,6 +180,7 @@ class Camera():
 
             self.extrinsic_matrix = np.linalg.pinv(self.extrinsic_matrix_inv)
         
+        print("Object points (3D): ", objectPoints)
         self.intrinsic_matrix_inv = np.linalg.pinv(self.intrinsic_matrix)
 
     def coord_pixel_to_world(self, u, v, z):
@@ -267,8 +268,12 @@ class ImageListener(Node):
             cv_image = self.bridge.imgmsg_to_cv2(data, data.encoding)
         except CvBridgeError as e:
             print(e)
-        self.camera.VideoFrame = cv_image
-
+        if not hasattr(self.camera, 'homography') or self.camera.homography is None or not self.camera.camera_calibrated:
+            self.camera.VideoFrame = cv_image
+        else:
+            height, width = cv_image.shape[:2]
+            transformed_image = cv2.warpPerspective(cv_image, self.camera.homography, (width, height))
+            self.camera.VideoFrame = transformed_image
 
 class TagDetectionListener(Node):
     def __init__(self, topic, camera):

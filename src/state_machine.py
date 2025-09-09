@@ -39,6 +39,13 @@ class StateMachine():
             [np.pi/2,         0.5,       0.3,     -np.pi/3,        0.0,     0.0],
             [0.0,             0.0,       0.0,          0.0,        0.0,     0.0]]
 
+        self.remap_pts = [
+            [900, 550],
+            [900, 200], 
+            [350, 200], 
+            [350, 550],  
+        ]
+
     def set_waypoints(self, waypoints):
         self.waypoints = waypoints
         print(waypoints)
@@ -143,7 +150,9 @@ class StateMachine():
         @brief      Gets the user input to perform the calibration
         """
 
+        
         self.current_state = "calibrate"
+
 
         if len(self.camera.tag_detections.detections) < 4:
             self.next_state = "idle"
@@ -151,15 +160,34 @@ class StateMachine():
             print("Calibration failed: less than 4 tags detected.")
             return False
 
-        detectionPoints = np.zeros((4, 2), dtype=np.float32)
+        detectionPoints = np.zeros((4, 3), dtype=np.float32)
+        detectionPoints_xy = np.zeros((4, 2), dtype=np.float32)
+
+        fx = self.camera.intrinsic_matrix[0, 0]
+        fy = self.camera.intrinsic_matrix[1, 1]
+        cx = self.camera.intrinsic_matrix[0, 2]
+        cy = self.camera.intrinsic_matrix[1, 2]
 
         for detection in self.camera.tag_detections.detections:
-            detectionPoints[detection.id[0] - 1, 0] = detection.centre.x 
-            detectionPoints[detection.id[0] - 1, 1] = detection.centre.y 
+            detectionPoints_xy[detection.id[0] - 1, 0] = int(detection.centre.x) 
+            detectionPoints_xy[detection.id[0] - 1, 1] = int(detection.centre.y) 
 
-        objectPoints = np.array([[-250, -25, 0], [250, -25, 0], [250, 275, 0], [-250, 275, 0]], dtype=float32)
+            detectionPoints[detection.id[0] - 1, 2] = self.camera.DepthFrameRaw[detectionPoints_xy[detection.id[0] - 1, 1], detectionPoints_xy[detection.id[0] - 1, 0]]
+            detectionPoints[detection.id[0] - 1, 0] = (detectionPoints_xy[detection.id[0] - 1, 0] - cx) / fx
+            detectionPoints[detection.id[0] - 1, 1] = (detectionPoints_xy[detection.id[0] - 1, 1] - cy) / fy
+             
 
-        retval, rvec, tvec = cv2.solvePnP(objectPoints, detectionPoints, self.camera.intrinsic_matrix, None)
+        objectPoints = np.array(
+            [[250, -25, 0], 
+            [250, 275, 0],
+            [-250, 275, 0],
+            [-250, -25, 0]], dtype=float32)
+
+        print("Detected points (2D): ", detectionPoints_xy)
+        print("Detected points (2D+d): ", detectionPoints)
+        print("Object points (3D): ", objectPoints)
+
+        retval, rvec, tvec = cv2.solvePnP(objectPoints, detectionPoints_xy, self.camera.intrinsic_matrix, None, flags=cv2.SOLVEPNP_IPPE)
         rmat, _ = cv2.Rodrigues(rvec)
         tvec = tvec.astype(np.float32)
         tvec = tvec + np.array([0, 0, -25], dtype=np.float32).reshape(3, 1)
@@ -170,6 +198,14 @@ class StateMachine():
         self.camera.extrinsic_matrix_inv = np.linalg.pinv(self.camera.extrinsic_matrix)
         
         self.camera_calibrated = True
+
+        print("Extrinsic matrix: ", self.camera.extrinsic_matrix)
+
+        remap_pts_np = np.array(self.remap_pts, dtype=np.float32)
+
+        h, status = cv2.findHomography(detectionPoints_xy, remap_pts_np)
+        self.camera.homography = h
+        print("Homography matrix: ", h)
 
         self.next_state = "idle"
         self.status_message = "Calibration successed: Completed Calibration"
