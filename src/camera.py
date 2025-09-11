@@ -241,8 +241,9 @@ class Camera():
             dist = np.zeros((5, 1), dtype=np.float64)
 
         # For cv2.projectPoints
-        R = ext[:, :3]
-        t = ext[:, 3:].reshape(3, 1)
+        R = ext[:3, :3]
+        t = ext[:3, 3].reshape(3, 1)
+        
         rvec, _ = cv2.Rodrigues(R)
         tvec = t.astype(np.float32)
 
