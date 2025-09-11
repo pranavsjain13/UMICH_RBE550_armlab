@@ -27,40 +27,48 @@ def clamp(angle):
 
 def FK_dh(dh_params, joint_angles, link):
     """!
-    @brief      Get the 4x4 transformation matrix from link to world
+    @brief Get the 4x4 transformation matrix from link to world
 
-                TODO: implement this function
+    TODO: implement this function
 
-                Calculate forward kinematics for rexarm using DH convention
+    Calculate forward kinematics for rexarm using DH convention
 
-                return a transformation matrix representing the pose of the desired link
+    return a transformation matrix representing the pose of the desired link
 
-                note: phi is the euler angle about the y-axis in the base frame
+    note: phi is the euler angle about the y-axis in the base frame
 
-    @param      dh_params     The dh parameters as a 2D list each row represents a link and has the format [a, alpha, d,
-                              theta]
-    @param      joint_angles  The joint angles of the links
-    @param      link          The link to transform from
+    @param dh_params The dh parameters as a 2D list each row represents a link and has the format [a, alpha, d,
+    theta]
+    @param joint_angles The joint angles of the links
+    @param link The link to transform from
 
-    @return     a transformation matrix representing the pose of the desired link
+    @return a transformation matrix representing the pose of the desired link
     """
-    pass
+    a, alpha, d, theta = dh_params[link]
+    theta = joint_angles[link]
+    A_i = get_transform_from_dh(a, alpha, d, theta)
+    return A_i
 
 
 def get_transform_from_dh(a, alpha, d, theta):
     """!
-    @brief      Gets the transformation matrix T from dh parameters.
+    @brief Gets the transformation matrix T from dh parameters.
 
     TODO: Find the T matrix from a row of a DH table
 
-    @param      a      a meters
-    @param      alpha  alpha radians
-    @param      d      d meters
-    @param      theta  theta radians
+    @param a a meters
+    @param alpha alpha radians
+    @param d d meters
+    @param theta theta radians
 
-    @return     The 4x4 transformation matrix.
+    @return The 4x4 transformation matrix.
     """
-    pass
+    return np.array([
+    [np.cos(theta), -np.sin(theta)*np.cos(alpha), np.sin(theta)*np.sin(alpha), a*np.cos(theta)],
+    [np.sin(theta), np.cos(theta)*np.cos(alpha), -np.cos(theta)*np.sin(alpha), a*np.sin(theta)],
+    [0, np.sin(alpha), np.cos(alpha), d],
+    [0, 0, 0, 1]
+    ], dtype=np.float32)
 
 
 def get_euler_angles_from_T(T):
