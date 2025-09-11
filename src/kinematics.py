@@ -114,8 +114,17 @@ def FK_pox(joint_angles, m_mat, s_lst):
 
     @return     a 4x4 homogeneous matrix representing the pose of the desired link
     """
-    pass
 
+    T = np.eye(4)
+    s_lst = s_lst.T
+    for i in range(len(joint_angles)):
+        screw_axis = s_lst[:, i]
+        w=screw_axis[:3]
+        v=screw_axis[3:]
+        S_matrix = to_s_matrix(w,v)
+        T = np.dot(T, expm(S_matrix * joint_angles[i]))
+    T= np.dot(T, m_mat)
+    return T
 
 def to_s_matrix(w, v):
     """!
@@ -129,7 +138,15 @@ def to_s_matrix(w, v):
 
     @return     { description_of_the_return_value }
     """
-    pass
+
+    # Create a 4x4 matrix for se(3)
+    skew_matrix = np.array([
+        [0, -w[2], w[1], v[0]], 
+        [w[2], 0, -w[0], v[1]], 
+        [-w[1], w[0], 0, v[2]], 
+        [0, 0, 0, 0]
+    ])
+    return skew_matrix
 
 
 def IK_geometric(dh_params, pose):
