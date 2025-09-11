@@ -72,17 +72,16 @@ def get_transform_from_dh(a, alpha, d, theta):
     
 
 def get_euler_angles_from_T(T):
-    """!
-    @brief      Gets the euler angles from a transformation matrix.
-
-                TODO: Implement this function return the 3 Euler angles from a 4x4 transformation matrix T
-                If you like, add an argument to specify the Euler angles used (xyx, zyz, etc.)
-
-    @param      T     transformation matrix
-
-    @return     The euler angles from T.
     """
-    pass
+    Extract Z-Y-Z Euler angles from 4x4 transformation matrix.
+    Returns: alpha (first Z), beta (Y), gamma (second Z) in radians
+    """
+    R = T[:3, :3]
+    beta = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
+    alpha = np.arctan2(R[1, 2], R[0, 2])
+    gamma = np.arctan2(R[2, 1], -R[2, 0])
+
+    return np.array([alpha, beta, gamma])
 
 
 def get_pose_from_T(T):
@@ -95,29 +94,9 @@ def get_pose_from_T(T):
 
     @return     The pose vector from T.
     """
-    return [0, 0, 0, 0, 0, 0]
-
-def hat_omega(omega: np.ndarray) -> np.ndarray:
-    """Return [ω]^ for ω=(3,)."""
-    wx, wy, wz = omega
-    return np.array([[0, -wz,  wy],
-                     [wz,  0, -wx],
-                     [-wy, wx,  0]], dtype=float)
-
-def exp_se3_from_twist(omega: np.ndarray, v: np.ndarray, theta: float) -> np.ndarray:
-    """
-    exp([S]θ) for S = (ω, v).
-    - Revolute: ω != 0 -> R = exp([ω]θ), p = V(θ) v
-    - Prismatic: ω = 0 -> R = I, p = v * θ
-    """
-    T = np.eye(4)
-    W = hat_omega(omega)
-    R = np.eye(3) + np.sin(theta) * W + (1 - np.cos(theta)) * (W @ W)
-    p = ((np.eye(3) * theta) + (1 - np.cos(theta)) * W + (th - np.sin(theta)) * (W @ W)) @ v
-    T[:3, :3] = R
-    T[:3, 3] = p
-
-    return T
+    xyz = T[:3, 3]
+    euler_zyz = get_euler_zyz(T)
+    return np.hstack((xyz, euler_zyz))
 
 def FK_pox(joint_angles, m_mat, s_lst):
     """!
@@ -132,31 +111,26 @@ def FK_pox(joint_angles, m_mat, s_lst):
 
     @return     a 4x4 homogeneous matrix representing the pose of the desired link
     """
-    n = s_lst.shape[0]
-
     T = np.eye(4)
-
-    for i in range(n):
-        screw = s_lst[:, i]
-        omega = screw[:3]
-        v = screw[3:]
-        T = T @ exp_se3_from_twist(omega, v, float(joint_angles[i]))
-    return T @ M
+    s_lst = s_lst.T
+    for i in range(len(joint_angles)):
+        symscrew = s_lst[:, i]
+        w=symscrew[:3]
+        v=symscrew[3:]
+        S_matrix = to_s_matrix(w,v)
+        E = expm(S_matrix * joint_angles[i])
+        T = np.dot(T, E)
+    return np.dot(T, m_mat)
 
 
 def to_s_matrix(w, v):
-    """!
-    @brief      Convert to s matrix.
-
-    TODO: implement this function
-    Find the [s] matrix for the POX method e^([s]*theta)
-
-    @param      w     { parameter_description }
-    @param      v     { parameter_description }
-
-    @return     { description_of_the_return_value }
-    """
-    pass
+    E = np.array([
+        [ 0,    -w[2],  w[1], v[0]], 
+        [ w[2],     0, -w[0], v[1]], 
+        [-w[1],  w[0],     0, v[2]], 
+        [0, 0, 0, 0]
+    ])
+    return E
 
 
 def IK_geometric(dh_params, pose):
