@@ -74,31 +74,48 @@ def get_transform_from_dh(a, alpha, d, theta):
     ], dtype=np.float32)
 
 
-def get_euler_angles_from_T(T):
-    """!
-    @brief      Gets the euler angles from a transformation matrix.
-
-                TODO: Implement this function return the 3 Euler angles from a 4x4 transformation matrix T
-                If you like, add an argument to specify the Euler angles used (xyx, zyz, etc.)
-
-    @param      T     transformation matrix
-
-    @return     The euler angles from T.
+def get_euler_zyz(T: np.ndarray) -> np.ndarray:
     """
-    pass
+    Extract Z-Y-Z Euler angles (α, β, γ) from a 4x4 transformation matrix.
 
+    Parameters
+    ----------
+    T : np.ndarray
+        4x4 homogeneous transformation matrix.
 
-def get_pose_from_T(T):
-    """!
-    @brief      Gets the pose from T.
-
-                TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
-
-    @param      T     transformation matrix
-
-    @return     The pose vector from T.
+    Returns
+    -------
+    angles : np.ndarray, shape (3,)
+        [alpha, beta, gamma] in radians.
     """
-    return [0, 0, 0, 0, 0, 0]
+    R = T[:3, :3]
+    beta = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
+    alpha = np.arctan2(R[1, 2], R[0, 2])
+    gamma = np.arctan2(R[2, 1], -R[2, 0])
+    return np.array([alpha, beta, gamma])
+
+
+def get_pose_from_T(T: np.ndarray) -> np.ndarray:
+    """
+    Convert a 4x4 homogeneous transformation matrix into a 6-DOF pose vector.
+
+    Pose format: [x, y, z, α, β, γ]
+    - translation: x, y, z
+    - orientation: Z-Y-Z Euler angles (α, β, γ)
+
+    Parameters
+    ----------
+    T : np.ndarray
+        4x4 homogeneous transformation matrix.
+
+    Returns
+    -------
+    pose : np.ndarray, shape (6,)
+        6-DOF pose vector.
+    """
+    xyz = T[:3, 3]
+    euler_zyz = get_euler_zyz(T)
+    return np.hstack((xyz, euler_zyz))
 
 
 def FK_pox(joint_angles, m_mat, s_lst):
