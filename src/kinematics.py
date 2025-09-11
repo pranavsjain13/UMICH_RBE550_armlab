@@ -46,7 +46,6 @@ def FK_dh(dh_params, joint_angles, link):
     """
     a, alpha, d, theta = dh_params[link]
     theta = joint_angles[link]
-    # Compute the transformation matrix for this link
     A_i = get_transform_from_dh(a, alpha, d, theta)
     return A_i
 
@@ -70,7 +69,7 @@ def get_transform_from_dh(a, alpha, d, theta):
         [0,              np.sin(alpha),                np.cos(alpha),               d],
         [0,              0,                            0,                           1]
     ], dtype=np.float32)
-
+    
 
 def get_euler_angles_from_T(T):
     """!
