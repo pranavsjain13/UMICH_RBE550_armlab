@@ -217,10 +217,53 @@ class Camera():
                     and draw on self.GridFrame the grid intersection points from self.grid_points
                     (hint: use the cv2.circle function to draw circles on the image)
         """
-        modified_image = self.VideoFrame.copy()
-        # Write your code here
 
-        self.GridFrame = modified_image
+        img = self.VideoFrame
+        if img is None:
+            self.GridFrame = None
+            return
+        modified = img.copy()
+
+        if self.camera_calibrated == False:
+            self.GridFrame = modified
+            return
+
+        K = self.intrinsic_matrix                       # 3x3
+        ext = self.extrinsic_matrix                     # 3x4  [R|t]
+
+        X, Y = np.meshgrid(self.grid_x_points, self.grid_y_points)
+        grid_xy = np.stack([X.ravel(), Y.ravel()], axis=-1).astype(np.float64)    # (N,2)
+        grid_xyz = np.concatenate([grid_xy, np.zeros((grid_xy.shape[0], 1), dtype=np.float64)], axis=1)  # (N,3)
+
+        dist = None #TODO: should be added after?
+
+        if dist is None:
+            dist = np.zeros((5, 1), dtype=np.float64)
+
+        # For cv2.projectPoints
+        R = ext[:, :3]
+        t = ext[:, 3:].reshape(3, 1)
+        rvec, _ = cv2.Rodrigues(R)
+        tvec = t.astype(np.float32)
+
+        proj, _ = cv2.projectPoints(grid_xyz, rvec, tvec, K, dist)  # (N,1,2)
+        pts = proj.reshape(-1, 2)  # (N,2)
+
+        H = self.homography
+        if self.homography is not None:
+            homog = np.concatenate([pts.astype(np.float64), np.ones((pts.shape[0], 1), dtype=np.float64)], axis=1)            # (N,3)
+            warped = (H @ homog.T).T                                                   # (N,3)
+            w = np.where(warped[:, 2] != 0, warped[:, 2], 1e-8).reshape(-1, 1)
+            pts = (warped[:, :2] / w).astype(np.float32)                
+
+        h, w = modified.shape[:2]
+        mask = (pts[:, 0] >= 0) & (pts[:, 0] < w) & (pts[:, 1] >= 0) & (pts[:, 1] < h)
+        draw_pts = pts[mask]
+
+        for x, y in draw_pts:
+            cv2.circle(modified, (int(x), int(y)), 3, (0, 255, 0), thickness=-1)
+
+        self.GridFrame = modified
      
     def drawTagsInRGBImage(self, msg):
         """
