@@ -130,17 +130,22 @@ def FK_pox(joint_angles, m_mat, s_lst):
     @return     a 4x4 homogeneous matrix representing the pose of the desired link
     """
     T = np.eye(4)
-    print("T init:", T)
-    print("s_lst input:", s_lst)
-    print("check", s_lst.T)
+    # print("T init:", T)
+    # print("s_lst input:", s_lst)
+    # print("check", s_lst)
     s_lst = s_lst.T
-    print("s_lst:", s_lst, s_lst.shape)
-    print("joint_angles:", joint_angles, len(joint_angles))
+    # print("s_lst:", s_lst, s_lst.shape)
+    # print("joint_angles:", joint_angles, len(joint_angles))
     for i in range(len(joint_angles)):
-        screw_axis = s_lst[:, i]
-        w=screw_axis[:3]
-        v=screw_axis[3:]
+        # print("i:", i)
+        #screw_axis = s_lst[:, i]
+        #print("screw axis:", screw_axis)
+        # print("s_lst[i]:", s_lst[i])
+        w=s_lst[i, :3]
+        v=s_lst[i, 3:]
+        # print("w:", w, "\nv:", v)
         S_matrix = to_s_matrix(w,v)
+        # print("S_matrix:", S_matrix)
         T = np.dot(T, expm(S_matrix * joint_angles[i]))
     T= np.dot(T, m_mat)
     print("T from FK_pox:", T)
