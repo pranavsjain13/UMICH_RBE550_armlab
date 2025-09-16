@@ -75,7 +75,7 @@ class RXArm(InterbotixManipulatorXS):
         self.position_cmd = None
         self.moving_time = 2.0
         self.accel_time = 0.5
-        # Feedback
+        # FeedbackS_list
         self.position_fb = None
         self.velocity_fb = None
         self.effort_fb = None
@@ -190,7 +190,8 @@ class RXArm(InterbotixManipulatorXS):
         """
 
         # TODO: Change the following function to FK_pox if you're using PoX
-        ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
+        # ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
+        ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
         ee_pose = get_pose_from_T(ee_T)
         return ee_pose
 

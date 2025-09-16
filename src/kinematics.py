@@ -44,6 +44,7 @@ def FK_dh(dh_params, joint_angles, link):
 
     @return     a transformation matrix representing the pose of the desired link
     """
+    print("DH params:", dh_params)
     a, alpha, d, theta = dh_params[link-1]
     theta = joint_angles[link-1]
     A_i = get_transform_from_dh(a, alpha, d, theta)
@@ -84,19 +85,35 @@ def get_euler_angles_from_T(T):
     @return     The euler angles from T.
     """
     pass
+    R = T[:3, :3]
+    
+    a = np.arctan2(R[1, 2], R[0, 2])
+    b = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
+    r = np.arctan2(R[2, 1], -R[2, 0])
+        
+    return a, b, r
+
 
 
 def get_pose_from_T(T):
     """!
     @brief      Gets the pose from T.
 
-                TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
+    TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
 
     @param      T     transformation matrix
 
     @return     The pose vector from T.
     """
-    return [0, 0, 0, 0, 0, 0]
+    xyz = T[:3, 3]
+    y,p,r = get_euler_angles_from_T(T)
+    # print("xyz:", xyz)
+    # print("ypr:", [y,p,r])
+    pose = np.hstack((xyz, [y,p,r] ))
+    # print("pose:", pose)
+    return pose.tolist()
+    # return [0, 0, 0, 0, 0, 0]
+
 
 
 def FK_pox(joint_angles, m_mat, s_lst):
@@ -112,7 +129,23 @@ def FK_pox(joint_angles, m_mat, s_lst):
 
     @return     a 4x4 homogeneous matrix representing the pose of the desired link
     """
-    pass
+    T = np.eye(4)
+    print("T init:", T)
+    print("s_lst input:", s_lst)
+    print("check", s_lst.T)
+    s_lst = s_lst.T
+    print("s_lst:", s_lst, s_lst.shape)
+    print("joint_angles:", joint_angles, len(joint_angles))
+    for i in range(len(joint_angles)):
+        screw_axis = s_lst[:, i]
+        w=screw_axis[:3]
+        v=screw_axis[3:]
+        S_matrix = to_s_matrix(w,v)
+        T = np.dot(T, expm(S_matrix * joint_angles[i]))
+    T= np.dot(T, m_mat)
+    print("T from FK_pox:", T)
+    return T
+
 
 
 def to_s_matrix(w, v):
@@ -127,7 +160,13 @@ def to_s_matrix(w, v):
 
     @return     { description_of_the_return_value }
     """
-    pass
+    E = np.array([
+        [ 0,    -w[2],  w[1], v[0]], 
+        [ w[2],     0, -w[0], v[1]], 
+        [-w[1],  w[0],     0, v[2]], 
+        [0, 0, 0, 0]
+    ])
+    return E
 
 
 def IK_geometric(dh_params, pose):
