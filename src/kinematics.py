@@ -48,6 +48,7 @@ def FK_dh(dh_params, joint_angles, link):
     a, alpha, d, theta = dh_params[link-1]
     theta = joint_angles[link-1]
     A_i = get_transform_from_dh(a, alpha, d, theta)
+    print("A_i:", A_i)
     return A_i
 
 
