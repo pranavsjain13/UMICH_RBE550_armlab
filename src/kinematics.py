@@ -27,96 +27,78 @@ def clamp(angle):
 
 def FK_dh(dh_params, joint_angles, link):
     """!
-    @brief Get the 4x4 transformation matrix from link to world
+    @brief      Get the 4x4 transformation matrix from link to world
 
-    TODO: implement this function
+                TODO: implement this function
 
-    Calculate forward kinematics for rexarm using DH convention
+                Calculate forward kinematics for rexarm using DH convention
 
-    return a transformation matrix representing the pose of the desired link
+                return a transformation matrix representing the pose of the desired link
 
-    note: phi is the euler angle about the y-axis in the base frame
+                note: phi is the euler angle about the y-axis in the base frame
 
-    @param dh_params The dh parameters as a 2D list each row represents a link and has the format [a, alpha, d,
-    theta]
-    @param joint_angles The joint angles of the links
-    @param link The link to transform from
+    @param      dh_params     The dh parameters as a 2D list each row represents a link and has the format [a, alpha, d,
+                              theta]
+    @param      joint_angles  The joint angles of the links
+    @param      link          The link to transform from
 
-    @return a transformation matrix representing the pose of the desired link
+    @return     a transformation matrix representing the pose of the desired link
     """
-    print("DH PARAMS:", dh_params)
-    print("JOINT ANGLES:", joint_angles)
-    print("LINK:", link)
-    a, alpha, d, theta = dh_params[link-1]
-    theta = joint_angles[link-1]
+    a, alpha, d, theta = dh_params[link]
+    theta = joint_angles[link]
     A_i = get_transform_from_dh(a, alpha, d, theta)
     return A_i
 
 
 def get_transform_from_dh(a, alpha, d, theta):
     """!
-    @brief Gets the transformation matrix T from dh parameters.
+    @brief      Gets the transformation matrix T from dh parameters.
 
     TODO: Find the T matrix from a row of a DH table
 
-    @param a a meters
-    @param alpha alpha radians
-    @param d d meters
-    @param theta theta radians
+    @param      a      a meters
+    @param      alpha  alpha radians
+    @param      d      d meters
+    @param      theta  theta radians
 
-    @return The 4x4 transformation matrix.
+    @return     The 4x4 transformation matrix.
     """
     return np.array([
-    [np.cos(theta), -np.sin(theta)*np.cos(alpha), np.sin(theta)*np.sin(alpha), a*np.cos(theta)],
-    [np.sin(theta), np.cos(theta)*np.cos(alpha), -np.cos(theta)*np.sin(alpha), a*np.sin(theta)],
-    [0, np.sin(alpha), np.cos(alpha), d],
-    [0, 0, 0, 1]
+        [np.cos(theta), -np.sin(theta)*np.cos(alpha),  np.sin(theta)*np.sin(alpha), a*np.cos(theta)],
+        [np.sin(theta),  np.cos(theta)*np.cos(alpha), -np.cos(theta)*np.sin(alpha), a*np.sin(theta)],
+        [0,              np.sin(alpha),                np.cos(alpha),               d],
+        [0,              0,                            0,                           1]
     ], dtype=np.float32)
+    
 
-
-def get_euler_zyz(T: np.ndarray) -> np.ndarray:
+def get_euler_angles_from_T(T):
     """
-    Extract Z-Y-Z Euler angles (α, β, γ) from a 4x4 transformation matrix.
-
-    Parameters
-    ----------
-    T : np.ndarray
-        4x4 homogeneous transformation matrix.
-
-    Returns
-    -------
-    angles : np.ndarray, shape (3,)
-        [alpha, beta, gamma] in radians.
+    Extract Z-Y-Z Euler angles from 4x4 transformation matrix.
+    Returns: alpha (first Z), beta (Y), gamma (second Z) in radians
     """
     R = T[:3, :3]
-    beta = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
-    alpha = np.arctan2(R[1, 2], R[0, 2])
-    gamma = np.arctan2(R[2, 1], -R[2, 0])
-    return np.array([alpha, beta, gamma])
+    
+    a = np.arctan2(R[1, 2], R[0, 2])
+    b = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
+    r = np.arctan2(R[2, 1], -R[2, 0])
+        
+    return a, b, r
 
+def get_pose_from_T(T):
+    """!
+    @brief      Gets the pose from T.
 
-def get_pose_from_T(T: np.ndarray) -> np.ndarray:
+                TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
+
+    @param      T     transformation matrix
+
+    @return     The pose vector from T.
     """
-    Convert a 4x4 homogeneous transformation matrix into a 6-DOF pose vector.
 
-    Pose format: [x, y, z, α, β, γ]
-    - translation: x, y, z
-    - orientation: Z-Y-Z Euler angles (α, β, γ)
-
-    Parameters
-    ----------
-    T : np.ndarray
-        4x4 homogeneous transformation matrix.
-
-    Returns
-    -------
-    pose : np.ndarray, shape (6,)
-        6-DOF pose vector.
-    """
     xyz = T[:3, 3]
-    euler_zyz = get_euler_zyz(T)
-    return np.hstack((xyz, euler_zyz))
-
+    [y,p,r] = get_euler_angles_from_T(T)
+    pose = np.hstack((xyz, [y,p,r] ))
+    return pose
 
 def FK_pox(joint_angles, m_mat, s_lst):
     """!
@@ -144,26 +126,13 @@ def FK_pox(joint_angles, m_mat, s_lst):
     return T
 
 def to_s_matrix(w, v):
-    """!
-    @brief      Convert to s matrix.
-
-    TODO: implement this function
-    Find the [s] matrix for the POX method e^([s]*theta)
-
-    @param      w     { parameter_description }
-    @param      v     { parameter_description }
-
-    @return     { description_of_the_return_value }
-    """
-
-    # Create a 4x4 matrix for se(3)
-    skew_matrix = np.array([
-        [0, -w[2], w[1], v[0]], 
-        [w[2], 0, -w[0], v[1]], 
-        [-w[1], w[0], 0, v[2]], 
+    E = np.array([
+        [ 0,    -w[2],  w[1], v[0]], 
+        [ w[2],     0, -w[0], v[1]], 
+        [-w[1],  w[0],     0, v[2]], 
         [0, 0, 0, 0]
     ])
-    return skew_matrix
+    return E
 
 
 def IK_geometric(dh_params, pose):

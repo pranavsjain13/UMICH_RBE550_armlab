@@ -190,7 +190,7 @@ class RXArm(InterbotixManipulatorXS):
         """
 
         # TODO: Change the following function to FK_pox if you're using PoX
-        ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
+        #ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
         ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
         ee_pose = get_pose_from_T(ee_T)
         return ee_pose
