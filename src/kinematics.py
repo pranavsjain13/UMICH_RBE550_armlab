@@ -44,10 +44,12 @@ def FK_dh(dh_params, joint_angles, link):
 
     @return     a transformation matrix representing the pose of the desired link
     """
-    print("DH params:", dh_params)
-    a, alpha, d, theta = dh_params[link-1]
-    theta = joint_angles[link-1]
-    A_i = get_transform_from_dh(a, alpha, d, theta)
+    A_i = np.eye(4)
+    for i in range(link):
+        a, alpha, d, theta = dh_params[i]
+        theta += joint_angles[i]
+        print(f"Link {i}: a={a}, alpha={alpha}, d={d}, theta={theta}")
+        A_i = np.dot(A_i, get_transform_from_dh(a, alpha, d, theta))
     print("A_i:", A_i)
     return A_i
 
