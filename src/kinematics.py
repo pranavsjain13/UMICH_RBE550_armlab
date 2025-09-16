@@ -152,12 +152,6 @@ def FK_pox(joint_angles, m_mat, s_lst):
         T = np.dot(T, expm(S_matrix * joint_angles[i]))
     T= np.dot(T, m_mat)
 
-    rot = np.array([[0, -1, 0, 0],
-                    [1, 0, 0, 0],
-                    [0, 0, 1, 0],
-                    [0, 0, 0, 1]], dtype=np.float32)
-    T = np.dot(rot, T)
-
     print("T from FK_pox:", T)
     return T
 
