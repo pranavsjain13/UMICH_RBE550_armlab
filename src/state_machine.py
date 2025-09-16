@@ -136,8 +136,8 @@ class StateMachine():
         self.rxarm.estop = False
         self.rxarm.enable_torque()
         for point in self.waypoints:
-            self.rxarm.set_positions(point)
-            print("Going to position: ", point)
+            self.rxarm.set_positions(point[:5])
+            print("Going to position: ", point[:5])
             time.sleep(2)
             if self.next_state == "estop":
                 break
