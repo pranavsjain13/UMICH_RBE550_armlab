@@ -190,4 +190,13 @@ def IK_geometric(dh_params, pose):
     @return     All four possible joint configurations in a numpy array 4x4 where each row is one possible joint
                 configuration
     """
-    pass
+    wrist_center = np.array(pose[0] - dh_params[4][2] * np.cos(pose[3]) * np.cos(pose[4]),
+                             pose[1] - dh_params[4][2] * np.sin(pose[3]) * np.cos(pose[4]),
+                             pose[2] - dh_params[4][2] * np.sin(pose[4])).reshape(3, 1)
+    print("wrist center:", wrist_center)
+    theta1 = np.array([np.arctan2(wrist_center[1], wrist_center[0]),
+                       np.arctan2(wrist_center[1], wrist_center[0]), 
+                       np.arctan2(wrist_center[1], wrist_center[0]) + np.pi,
+                       np.arctan2(wrist_center[1], wrist_center[0]) + np.pi]).reshape(4, 1)
+    print("theta1:", theta1)
+    
