@@ -29,6 +29,7 @@ class Camera():
         """
         self.VideoFrame = np.zeros((720,1280, 3)).astype(np.uint8)
         self.GridFrame = np.zeros((720,1280, 3)).astype(np.uint8)
+        self.DetectFrame = np.zeros((720,1280, 3)).astype(np.uint8)
         self.TagImageFrame = np.zeros((720,1280, 3)).astype(np.uint8)
         self.DepthFrameRaw = np.zeros((720,1280)).astype(np.uint16)
         """ Extra arrays for colormaping the depth image"""
@@ -113,6 +114,21 @@ class Camera():
 
         try:
             frame = cv2.resize(self.GridFrame, (1280, 720))
+            img = QImage(frame, frame.shape[1], frame.shape[0],
+                         QImage.Format_RGB888)
+            return img
+        except:
+            return None
+
+    def convertQtDetectFrame(self):
+        """!
+        @brief      Converts frame to format suitable for Qt
+
+        @return     QImage
+        """
+
+        try:
+            frame = cv2.resize(self.DetectFrame, (1280, 720))
             img = QImage(frame, frame.shape[1], frame.shape[0],
                          QImage.Format_RGB888)
             return img
@@ -223,18 +239,20 @@ class Camera():
         depth_points = cv2.warpPerspective(depth_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
         world_points = cv2.warpPerspective(world_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
         
-        mask = np.zeros_like(depth_data, dtype=np.uint8)
+        mask = np.zeros_like(depth_points, dtype=np.uint8)
         cv2.rectangle(mask, (109,0),(1147,713), 255, cv2.FILLED) # outer boundary
-        cv2.rectangle(mask, (510,363),(720,367), 0, cv2.FILLED) # robo arm space
+        cv2.rectangle(mask, (510,363),(720,687), 0, cv2.FILLED) # robo arm space
 
         contours, _ = cv2.findContours(cv2.bitwise_and(cv2.inRange(depth_points, 0, 160), mask), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
         test = rgbImage.copy()
         cv2.drawContours(test, contours, -1, (0, 255, 0), 2)
 
-        cv2.imshow("Contours", test)
-        cv2.waitKey(0)
-        cv2.destroyAllWindows()
+        #cv2.imshow("Contours", test)
+        #cv2.waitKey(0)
+        #cv2.destroyAllWindows()
+
+        self.DetectFrame = test
 
         pass
 
@@ -409,7 +427,7 @@ class DepthListener(Node):
 
 
 class VideoThread(QThread):
-    updateFrame = pyqtSignal(QImage, QImage, QImage, QImage)
+    updateFrame = pyqtSignal(QImage, QImage, QImage, QImage, QImage)
 
     def __init__(self, camera, parent=None):
         QThread.__init__(self, parent=parent)
@@ -418,6 +436,7 @@ class VideoThread(QThread):
         depth_topic = "/camera/aligned_depth_to_color/image_raw"
         camera_info_topic = "/camera/color/camera_info"
         tag_detection_topic = "/detections"
+        detection_topic = "/boxdetections"
         image_listener = ImageListener(image_topic, self.camera)
         depth_listener = DepthListener(depth_topic, self.camera)
         camera_info_listener = CameraInfoListener(camera_info_topic,
@@ -425,11 +444,16 @@ class VideoThread(QThread):
         tag_detection_listener = TagDetectionListener(tag_detection_topic,
                                                       self.camera)
         
+        detech_detection_listener = DetectionListener(detection_topic,
+                                                      self.camera)
+
+
         self.executor = SingleThreadedExecutor()
         self.executor.add_node(image_listener)
         self.executor.add_node(depth_listener)
         self.executor.add_node(camera_info_listener)
         self.executor.add_node(tag_detection_listener)
+        self.executor.add_node(detech_detection_listener)
 
     def run(self):
         if __name__ == '__main__':
@@ -437,6 +461,7 @@ class VideoThread(QThread):
             cv2.namedWindow("Depth window", cv2.WINDOW_NORMAL)
             cv2.namedWindow("Tag window", cv2.WINDOW_NORMAL)
             cv2.namedWindow("Grid window", cv2.WINDOW_NORMAL)
+            cv2.namedWindow("Detech window", cv2.WINDOW_NORMAL)
             time.sleep(0.5)
         try:
             while rclpy.ok():
@@ -446,9 +471,11 @@ class VideoThread(QThread):
                 tag_frame = self.camera.convertQtTagImageFrame()
                 self.camera.projectGridInRGBImage()
                 grid_frame = self.camera.convertQtGridFrame()
+                self.camera.blockDetector()
+                detect_frame = self.camera.convertQtDetectFrame()
                 if ((rgb_frame != None) & (depth_frame != None)):
                     self.updateFrame.emit(
-                        rgb_frame, depth_frame, tag_frame, grid_frame)
+                        rgb_frame, depth_frame, tag_frame, grid_frame, detect_frame)
                 self.executor.spin_once() # comment this out when run this file alone.
                 elapsed_time = time.time() - start_time
                 sleep_time = max(0.03 - elapsed_time, 0)
@@ -464,6 +491,8 @@ class VideoThread(QThread):
                         cv2.cvtColor(self.camera.TagImageFrame, cv2.COLOR_RGB2BGR))
                     cv2.imshow("Grid window",
                         cv2.cvtColor(self.camera.GridFrame, cv2.COLOR_RGB2BGR))
+                    cv2.imshow("Detect window",
+                        cv2.cvtColor(self.camera.DetectFrame, cv2.COLOR_RGB2BGR))
                     cv2.waitKey(3)
                     time.sleep(0.03)
         except KeyboardInterrupt:
