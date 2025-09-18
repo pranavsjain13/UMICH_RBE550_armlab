@@ -36,15 +36,23 @@ def FK_dh(dh_params, joint_angles, link):
                 return a transformation matrix representing the pose of the desired link
 
                 note: phi is the euler angle about the y-axis in the base frame
-
-    @param      dh_params     The dh parameters as a 2D list each row represents a link and has the format [a, alpha, d,
-                              theta]
+                         theta]
     @param      joint_angles  The joint angles of the links
-    @param      link          The link to transform from
+    @param
+    @param      dh_params     The dh parameters as a 2D list each row represents a link and has the format [a, alpha, d,
+           link          The link to transform from
 
     @return     a transformation matrix representing the pose of the desired link
     """
-    pass
+    A_i = np.eye(4)
+    for i in range(link):
+        a, alpha, d, theta = dh_params[i]
+        theta += joint_angles[i]
+        print(f"Link {i}: a={a}, alpha={alpha}, d={d}, theta={theta}")
+        A_i = np.dot(A_i, get_transform_from_dh(a, alpha, d, theta))
+    print("A_i:", A_i)
+    return A_i
+
 
 
 def get_transform_from_dh(a, alpha, d, theta):
@@ -60,7 +68,12 @@ def get_transform_from_dh(a, alpha, d, theta):
 
     @return     The 4x4 transformation matrix.
     """
-    pass
+    return np.array([
+        [np.cos(theta), -np.sin(theta)*np.cos(alpha),  np.sin(theta)*np.sin(alpha), a*np.cos(theta)],
+        [np.sin(theta),  np.cos(theta)*np.cos(alpha), -np.cos(theta)*np.sin(alpha), a*np.sin(theta)],
+        [0,              np.sin(alpha),                np.cos(alpha),               d],
+        [0,              0,                            0,                           1]
+    ], dtype=np.float32)
 
 
 def get_euler_angles_from_T(T):
@@ -75,19 +88,35 @@ def get_euler_angles_from_T(T):
     @return     The euler angles from T.
     """
     pass
+    R = T[:3, :3]
+    
+    a = np.arctan2(R[1, 2], R[0, 2])
+    b = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
+    r = np.arctan2(R[2, 1], -R[2, 0])
+        
+    return a, b, r
+
 
 
 def get_pose_from_T(T):
     """!
     @brief      Gets the pose from T.
 
-                TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
+    TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
 
     @param      T     transformation matrix
 
     @return     The pose vector from T.
     """
-    return [0, 0, 0, 0, 0, 0]
+    xyz = T[:3, 3]
+    y,p,r = get_euler_angles_from_T(T)
+    # print("xyz:", xyz)
+    # print("ypr:", [y,p,r])
+    pose = np.hstack((xyz, [y,p,r] ))
+    # print("pose:", pose)
+    return pose.tolist()
+    # return [0, 0, 0, 0, 0, 0]
+
 
 
 def FK_pox(joint_angles, m_mat, s_lst):
@@ -103,7 +132,29 @@ def FK_pox(joint_angles, m_mat, s_lst):
 
     @return     a 4x4 homogeneous matrix representing the pose of the desired link
     """
-    pass
+    T = np.eye(4)
+    # print("T init:", T)
+    # print("s_lst input:", s_lst)
+    # print("check", s_lst)
+    s_lst = s_lst.T
+    # print("s_lst:", s_lst, s_lst.shape)
+    # print("joint_angles:", joint_angles, len(joint_angles))
+    for i in range(len(joint_angles)):
+        # print("i:", i)
+        #screw_axis = s_lst[:, i]
+        #print("screw axis:", screw_axis)
+        # print("s_lst[i]:", s_lst[i])
+        w=s_lst[i, :3]
+        v=s_lst[i, 3:]
+        # print("w:", w, "\nv:", v)
+        S_matrix = to_s_matrix(w,v)
+        # print("S_matrix:", S_matrix)
+        T = np.dot(T, expm(S_matrix * joint_angles[i]))
+    T= np.dot(T, m_mat)
+
+    print("T from FK_pox:", T)
+    return T
+
 
 
 def to_s_matrix(w, v):
@@ -118,7 +169,13 @@ def to_s_matrix(w, v):
 
     @return     { description_of_the_return_value }
     """
-    pass
+    E = np.array([
+        [ 0,    -w[2],  w[1], v[0]], 
+        [ w[2],     0, -w[0], v[1]], 
+        [-w[1],  w[0],     0, v[2]], 
+        [0, 0, 0, 0]
+    ])
+    return E
 
 
 def IK_geometric(dh_params, pose):
