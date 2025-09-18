@@ -199,9 +199,17 @@ def IK_geometric(dh_params, pose):
                        np.arctan2(wrist_center[1], wrist_center[0]) + np.pi,
                        np.arctan2(wrist_center[1], wrist_center[0]) + np.pi]).reshape(4, 1)
     print("theta1:", theta1)
-    theta3 = np.array([np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
-                       -np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
-                       np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
-                       -np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0])]).reshape(4, 1)
+    r = np.sqrt(wrist_center[0]**2 + wrist_center[1]**2)
+    print("r:", r)
+    s = np.sqrt(r**2 + wrist_center[2]**2)
+    print("s:", s)
+    theta3 = np.array([np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                       -np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                       np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                       -np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0])]).reshape(4, 1)
     print("theta3:", theta3)
-    
+    theta2 = np.array([np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[0]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[0])),
+                       np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[1]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[1])),
+                       np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[2]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[2])),
+                       np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[3]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[3])),]).reshape(4, 1)
+    print("theta2:", theta2)
