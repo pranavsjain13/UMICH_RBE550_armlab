@@ -103,6 +103,8 @@ class Gui(QMainWindow):
         self.ui.btnUser7.clicked.connect(lambda: self.sm.set_waypoints(self.rxarm.get_learned_positions()))
         self.ui.btnUser8.setText('Reset Learned Positions')
         self.ui.btnUser8.clicked.connect(lambda: self.rxarm.reset_learned_positions())
+        self.ui.btnUser9.setText('Detect')
+        self.ui.btnUser9.clicked.connect(partial(nxt_if_arm_init, 'detect'))
 
         # Sliders
         for sldr in self.joint_sliders:

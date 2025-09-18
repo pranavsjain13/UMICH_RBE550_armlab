@@ -108,7 +108,7 @@ class StateMachine():
         @brief      Detect the blocks
         """
         self.detected_blocks = self.camera.blockDetector()
-
+        time.sleep(1)
     def manual(self):
         """!
         @brief      Manually control the rxarm
@@ -219,13 +219,6 @@ class StateMachine():
 
         self.next_state = "idle"
         self.status_message = "Calibration successed: Completed Calibration"
-
-    """ TODO """
-    def detect(self):
-        """!
-        @brief      Detect the blocks
-        """
-        time.sleep(1)
 
     def initialize_rxarm(self):
         """!
