@@ -8,6 +8,7 @@ There are some functions to start with, you may need to implement a few more
 import numpy as np
 # expm is a matrix exponential function
 from scipy.linalg import expm
+from scipy.spatial.transform import Rotation as R
 
 
 def clamp(angle):
@@ -116,6 +117,41 @@ def get_pose_from_T(T):
     # print("pose:", pose)
     return pose.tolist()
     # return [0, 0, 0, 0, 0, 0]
+
+
+def get_euler_angles_from_T(T, order='zyx', degrees=False):
+    """!
+    @brief      Gets the Euler angles from a transformation matrix.
+
+    @param      T        4x4 transformation matrix (numpy.ndarray)
+    @param      order    Rotation order (string like 'zyx', 'xyz', 'xyx', etc.)
+    @param      degrees  If True, return angles in degrees. Otherwise, radians.
+
+    @return     Tuple of 3 Euler angles in specified order and unit.
+    """
+    if T.shape != (4, 4):
+        raise ValueError("Input matrix T must be a 4x4 matrix.")
+
+    R_mat = T[:3, :3]
+    rot = R.from_matrix(R_mat)
+    return tuple(rot.as_euler(order, degrees=degrees))
+
+
+
+def get_pose_from_T(T, order='zyx', degrees=False):
+    """!
+    @brief      Gets the 6DOF pose from a 4x4 transformation matrix.
+
+    @param      T        4x4 transformation matrix (numpy.ndarray)
+    @param      order    Rotation order (string like 'zyx', 'xyz', etc.)
+    @param      degrees  If True, return angles in degrees. Otherwise, radians.
+
+    @return     List of 6 values: [x, y, z, angle1, angle2, angle3]
+    """
+    xyz = T[:3, 3]
+    angles = get_euler_angles_from_T(T, order=order, degrees=degrees)
+    pose = np.hstack((xyz, angles))
+    return pose.tolist()
 
 
 
