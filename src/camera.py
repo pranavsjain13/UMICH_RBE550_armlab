@@ -443,9 +443,6 @@ class VideoThread(QThread):
                                                   self.camera)
         tag_detection_listener = TagDetectionListener(tag_detection_topic,
                                                       self.camera)
-        
-        detech_detection_listener = DetectionListener(detection_topic,
-                                                      self.camera)
 
 
         self.executor = SingleThreadedExecutor()
@@ -453,7 +450,6 @@ class VideoThread(QThread):
         self.executor.add_node(depth_listener)
         self.executor.add_node(camera_info_listener)
         self.executor.add_node(tag_detection_listener)
-        self.executor.add_node(detech_detection_listener)
 
     def run(self):
         if __name__ == '__main__':
