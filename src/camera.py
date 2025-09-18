@@ -198,6 +198,40 @@ class Camera():
                     TODO: Implement your block detector here. You will need to locate blocks in 3D space and put their XYZ
                     locations in self.block_detections
         """
+
+        if not self.camera_calibrated:
+            print("Camera not calibrated. Block detecting unable to proceed.")
+            return
+        rgbImage = self.VideoFrame
+        depthImage = self.DepthFrameRaw
+
+        u, v = np.meshgrid(np.arange(depthImage.shape[1]), np.arange(depthImage.shape[0]))  
+        pixel_coords = np.stack([u, v, np.ones_like(u)], axis=0).reshape(3, -1)
+        
+        depths = depthImage.reshape(-1)  
+        camera_points = np.linalg.inv(self.intrinsic_matrix) @ pixel_coords  
+        camera_points *= depths  
+        camera_projected_point = np.vstack([camera_points, np.ones((1, camera_points.shape[1]))])
+        
+        world_points = np.linalg.inv(self.extrinsic_matrix) @ camera_projected_point
+
+        world_points = world_points[:3] / world_points[3]
+        
+        world_points = world_points.T.reshape(H, W, 3)
+        depth_points = world_points[:, :, 2] 
+
+        depth_points = cv2.warpPerspective(depth_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
+        world_points = cv2.warpPerspective(world_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
+        
+        contours, _ = cv2.findContours(cv2.inRange(depth_data, 0, 160), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+        test = rgbImage.copy()
+        cv2.drawContours(test, contours, -1, (0, 255, 0), 2)
+
+        cv2.imshow("Contours", test)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+
         pass
 
     def detectBlocksInDepthImage(self):

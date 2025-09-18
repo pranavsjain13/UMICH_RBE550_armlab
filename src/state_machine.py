@@ -47,6 +47,8 @@ class StateMachine():
             [350, 230],
         ]
 
+        self.detected_blocks = None
+        
     def set_waypoints(self, waypoints):
         self.waypoints = waypoints
         print(waypoints)
@@ -99,7 +101,13 @@ class StateMachine():
             self.manual()
 
 
+
     """Functions run for each state"""
+    def detect(self):
+        """!
+        @brief      Detect the blocks
+        """
+        self.detected_blocks = self.camera.blockDetector()
 
     def manual(self):
         """!
