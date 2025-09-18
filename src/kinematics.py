@@ -199,9 +199,9 @@ def IK_geometric(dh_params, pose):
                        np.arctan2(wrist_center[1], wrist_center[0]) + np.pi,
                        np.arctan2(wrist_center[1], wrist_center[0]) + np.pi]).reshape(4, 1)
     print("theta1:", theta1)
-    theta3 = np.array([np.arccos((wrist_center[0]**2 + wrist_center[1]**2 + (wrist_center[2] - dh_params[0][2])**2 - dh_params[1][0]**2 - dh_params[2][0]**2) / (2 * dh_params[1][0] * dh_params[2][0])),
-                       -np.arccos((wrist_center[0]**2 + wrist_center[1]**2 + (wrist_center[2] - dh_params[0][2])**2 - dh_params[1][0]**2 - dh_params[2][0]**2) / (2 * dh_params[1][0] * dh_params[2][0])),
-                       np.arccos((wrist_center[0]**2 + wrist_center[1]**2 + (wrist_center[2] - dh_params[0][2])**2 - dh_params[1][0]**2 - dh_params[2][0]**2) / (2 * dh_params[1][0] * dh_params[2][0])),
-                       -np.arccos((wrist_center[0]**2 + wrist_center[1]**2 + (wrist_center[2] - dh_params[0][2])**2 - dh_params[1][0]**2 - dh_params[2][0]**2) / (2 * dh_params[1][0] * dh_params[2][0]))]).reshape(4, 1)
+    theta3 = np.array([np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                       -np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                       np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                       -np.arccos(wrist_center[0]**2 + wrist_center[1]**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0])]).reshape(4, 1)
     print("theta3:", theta3)
     
