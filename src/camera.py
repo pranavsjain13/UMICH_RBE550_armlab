@@ -217,13 +217,17 @@ class Camera():
 
         world_points = world_points[:3] / world_points[3]
         
-        world_points = world_points.T.reshape(H, W, 3)
+        world_points = world_points.T.reshape(rgbImage.shape[0], rgbImage.shape[1], 3)
         depth_points = world_points[:, :, 2] 
 
         depth_points = cv2.warpPerspective(depth_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
         world_points = cv2.warpPerspective(world_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
         
-        contours, _ = cv2.findContours(cv2.inRange(depth_data, 0, 160), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        mask = np.zeros_like(depth_data, dtype=np.uint8)
+        cv2.rectangle(mask, (109,0),(1147,713), 255, cv2.FILLED) # outer boundary
+        cv2.rectangle(mask, (510,363),(720,367), 0, cv2.FILLED) # robo arm space
+
+        contours, _ = cv2.findContours(cv2.bitwise_and(cv2.inRange(depth_points, 0, 160), mask), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
         test = rgbImage.copy()
         cv2.drawContours(test, contours, -1, (0, 255, 0), 2)
@@ -251,10 +255,54 @@ class Camera():
                     and draw on self.GridFrame the grid intersection points from self.grid_points
                     (hint: use the cv2.circle function to draw circles on the image)
         """
-        modified_image = self.VideoFrame.copy()
-        # Write your code here
+        img = self.VideoFrame
+        if img is None:
+            self.GridFrame = None
+            return
+        modified = img.copy()
 
-        self.GridFrame = modified_image
+        if self.camera_calibrated == False:
+            self.GridFrame = modified
+            return
+
+        K = self.intrinsic_matrix                       # 3x3
+        ext = self.extrinsic_matrix                     # 3x4  [R|t]
+
+        X, Y = np.meshgrid(self.grid_x_points, self.grid_y_points)
+        grid_xy = np.stack([X.ravel(), Y.ravel()], axis=-1).astype(np.float64)    # (N,2)
+        grid_xyz = np.concatenate([grid_xy, np.zeros((grid_xy.shape[0], 1), dtype=np.float64)], axis=1)  # (N,3)
+
+        dist = None #TODO: should be added after?
+
+        if dist is None:
+            dist = np.zeros((5, 1), dtype=np.float64)
+
+        # For cv2.projectPoints
+        R = ext[:3, :3]
+        t = ext[:3, 3].reshape(3, 1)
+        
+        rvec, _ = cv2.Rodrigues(R)
+        tvec = t.astype(np.float32)
+
+        proj, _ = cv2.projectPoints(grid_xyz, rvec, tvec, K, dist)  # (N,1,2)
+        pts = proj.reshape(-1, 2)  # (N,2)
+
+        H = self.homography
+        if self.homography is not None:
+            homog = np.concatenate([pts.astype(np.float64), np.ones((pts.shape[0], 1), dtype=np.float64)], axis=1)            # (N,3)
+            warped = (H @ homog.T).T                                                   # (N,3)
+            w = np.where(warped[:, 2] != 0, warped[:, 2], 1e-8).reshape(-1, 1)
+            pts = (warped[:, :2] / w).astype(np.float32)                
+
+        h, w = modified.shape[:2]
+        mask = (pts[:, 0] >= 0) & (pts[:, 0] < w) & (pts[:, 1] >= 0) & (pts[:, 1] < h)
+        draw_pts = pts[mask]
+
+        for x, y in draw_pts:
+            cv2.circle(modified, (int(x), int(y)), 3, (0, 255, 0), thickness=-1)
+
+        self.GridFrame = modified
+
      
     def drawTagsInRGBImage(self, msg):
         """
