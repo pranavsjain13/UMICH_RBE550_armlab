@@ -235,7 +235,7 @@ class Camera():
             {'id': 'violet', 'color': (100, 40, 80)}, 
             {'id': 'violet', 'color': (47, 35, 40)}, 
             {'id': 'violet', 'color': (72, 57, 65)}, 
-        )
+        ))
 
         def get_color(data, contour, labels):
             mask = np.zeros(data.shape[:2], dtype="uint8")
@@ -256,6 +256,7 @@ class Camera():
             return
         rgbImage = self.VideoFrame
         depthImage = self.DepthFrameRaw
+        cnt_image = rgbImage.copy()
 
         u, v = np.meshgrid(np.arange(depthImage.shape[1]), np.arange(depthImage.shape[0]))  
         pixel_coords = np.stack([u, v, np.ones_like(u)], axis=0).reshape(3, -1)
@@ -281,40 +282,81 @@ class Camera():
 
         contours, _ = cv2.findContours(cv2.bitwise_and(cv2.inRange(depth_points, 0, 160), mask), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-        #test = rgbImage.copy()
-        #cv2.drawContours(test, contours, -1, (0, 255, 0), 2)
+        H, W = depth_points.shape
+        FONT = cv2.FONT_HERSHEY_SIMPLEX
 
         for contour in contours:
+            if contour.shape[0] < 3:
+                continue
 
-            moment = cv2.moments(contour)
-            if M["m00"] != 0:
-                conX = int(moment["m10"] / moment["m00"])
-                conY = int(moment["m01"] / moment["m00"])
-                rect = cv2.minAreaRect(c)
-            else:
-                continue  
-            angle = rect[2]
-            box = cv2.boxPoints(rect)
-            box = np.int0(box)
-            color = get_color(rgbImage, contour, colors)
+            pts = contour.reshape(-1, 2)
+            pts[:, 0] = np.clip(pts[:, 0], 0, W - 1)
+            pts[:, 1] = np.clip(pts[:, 1], 0, H - 1)
 
-
-            pt = contour.reshape(-1, 2)
-            max_depth = np.median(np.sort(depth_points[pt[:, 1], pt[:, 0]])[-10:])
+            depth_values = depth_points[pts[:, 1], pts[:, 0]]
+            if depth_values.size == 0:
+                continue
+            k = min(20, depth_values.size)
+            z_ref = float(np.median(np.partition(depth_values, depth_values.size - k)[-k:]))
 
             M = cv2.moments(contour)
-            if M["m00"] != 0:
-                cX = int(M["m10"] / M["m00"])
-                cY = int(M["m01"] / M["m00"])
+            if M["m00"] == 0:
+                continue
+            cX = int(M["m10"] / M["m00"])
+            cY = int(M["m01"] / M["m00"])
+
+            circ_mask = np.zeros_like(depth_points, dtype=np.uint8)
+            cv2.circle(circ_mask, (cX, cY), 10, 255, -1)
+            local_vals = depth_points[circ_mask == 255]
+            if local_vals.size > 0:
+                k_loc = min(20, local_vals.size)
+                z_loc = float(np.median(np.partition(local_vals, local_vals.size - k_loc)[-k_loc:]))
             else:
-                continue  
+                z_loc = z_ref
 
-            cv2.putText(cnt_image, color, (cx-30, cy+40), font, 0.8, (0,0,0), thickness=2)
-            cv2.putText(cnt_image, f"{world_xyz[0]:.1f}, {world_xyz[1]:.1f}, {world_xyz[2]:.1f}", (cx-30, cy-20), font, 0.5, (255,255,255), thickness=2)
+            in_range = (depth_values >= (z_ref - 5.0)) & (depth_values <= z_ref + 1e-6)
+            filt_pts = pts[in_range]
+            if filt_pts.shape[0] < 3:
+                continue
+            if not np.array_equal(filt_pts[0], filt_pts[-1]):
+                filt_pts = np.vstack([filt_pts, filt_pts[0]])
+            contour = filt_pts.reshape((-1, 1, 2)).astype(np.int32)
 
+            cv2.drawContours(cnt_image, [contour], -1, (0, 255, 255), 1)
+
+            (rcx, rcy), (w, h), theta = cv2.minAreaRect(contour)
+            area = cv2.contourArea(contour)
+            if area < 400:
+                continue
+            if abs(w - h) / max(w, h) > 0.2:
+                continue
+            rect_area = max(w * h, 1e-6)
+            if area / rect_area < 0.8:
+                continue
+
+            fill_mask = np.zeros_like(depth_points, dtype=np.uint8)
+            cv2.drawContours(fill_mask, [contour], -1, 255, cv2.FILLED)
+            region_vals = depth_points[fill_mask == 255]
+            if region_vals.size > 0:
+                med_region = float(np.median(region_vals))
+                if med_region / max(z_ref, 1e-6) < 0.95:
+                    continue
+
+            xi, yi = int(round(rcx)), int(round(rcy))
+            if not (0 <= xi < W and 0 <= yi < H):
+                continue
+            world_xyz = world_points[yi, xi, :].astype(np.float32)
+            world_xyz[2] = z_loc  
+
+            color = get_color(rgbImage, contour, colors)
+
+            cv2.putText(cnt_image, color, (cX - 30, cY + 40), FONT, 0.8, (0, 0, 0), 2)
+            cv2.putText(cnt_image, f"{world_xyz[0]:.1f}, {world_xyz[1]:.1f}, {world_xyz[2]:.1f}",
+                        (cX - 30, cY - 20), FONT, 0.5, (255, 255, 255), 2)
 
         cnt_image = cv2.cvtColor(cnt_image, cv2.COLOR_RGB2BGR)
         self.DetectFrame = cnt_image
+
         pass
 
     def detectBlocksInDepthImage(self):
