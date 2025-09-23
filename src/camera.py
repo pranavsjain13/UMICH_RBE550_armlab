@@ -276,15 +276,6 @@ class Camera():
         axes[1].set_ylabel("v (pixels)")
         fig.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04, label="Depth value")
 
-        # Crosshair
-        if points is not None:
-            for (u, v) in points:
-                if 0 <= u < W and 0 <= v < H:
-                    for ax in axes:
-                        ax.axhline(v, color="red", linestyle="--", linewidth=1)
-                        ax.axvline(u, color="red", linestyle="--", linewidth=1)
-                        ax.plot(u, v, "ro", markersize=4)
-
         plt.tight_layout()
         plt.show()
 
