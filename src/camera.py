@@ -254,7 +254,7 @@ class Camera():
         if not self.camera_calibrated:
             print("Camera not calibrated. Block detecting unable to proceed.")
             return
-        rgbImage = self.VideoFrame
+        rgbImage = cv2.cvtColor(self.VideoFrame, cv2.COLOR_BGR2RGB)
         depthImage = self.DepthFrameRaw
         cnt_image = rgbImage.copy()
 
