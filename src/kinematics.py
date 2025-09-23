@@ -215,7 +215,7 @@ def to_s_matrix(w, v):
 def IK_geometric(dh_params, pose):
     """!
     @brief      Get all possible joint configs that produce the pose.
-, degrees=False
+
                 TODO: Convert a desired end-effector pose vector as np.array to joint angles
 
     @param      dh_params  The dh parameters
@@ -261,3 +261,17 @@ def IK_geometric(dh_params, pose):
     print("Rot_03:", Rot_03)
     Rot_35 = np.dot(Rot_03.T, Rot_05)
     print("Rot_35:", Rot_35)
+
+    joint_configs[:, 3] = np.array([np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
+                                    np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
+                                    np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
+                                    np.arctan2(Rot_35[1, 2], Rot_35[0, 2])]).reshape(4, 1)
+    print("theta4:", joint_configs[:, 3])
+    joint_configs[:, 4] = np.array([np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
+                                    np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
+                                    np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
+                                    np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2])]).reshape(4, 1)
+    print("theta5:", joint_configs[:, 4])
+    
+
+    return joint_configs
