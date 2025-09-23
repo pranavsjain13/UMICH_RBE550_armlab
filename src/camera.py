@@ -257,6 +257,56 @@ class Camera():
         rgbImage = cv2.cvtColor(self.VideoFrame, cv2.COLOR_BGR2RGB)
         depthImage = self.DepthFrameRaw
         cnt_image = rgbImage.copy()
+        import matplotlib.pyplot as plt
+        
+        H, W = depthImage.shape[:2]
+
+        fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+
+        # RGB
+        axes[0].imshow(rgbImage)
+        axes[0].set_title("RGB Image")
+        axes[0].set_xlabel("u (pixels)")
+        axes[0].set_ylabel("v (pixels)")
+
+        # Depth
+        im = axes[1].imshow(depthImage, cmap="viridis")
+        axes[1].set_title("Depth Image")
+        axes[1].set_xlabel("u (pixels)")
+        axes[1].set_ylabel("v (pixels)")
+        fig.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04, label="Depth value")
+
+        # Crosshair
+        if points is not None:
+            for (u, v) in points:
+                if 0 <= u < W and 0 <= v < H:
+                    for ax in axes:
+                        ax.axhline(v, color="red", linestyle="--", linewidth=1)
+                        ax.axvline(u, color="red", linestyle="--", linewidth=1)
+                        ax.plot(u, v, "ro", markersize=4)
+
+        plt.tight_layout()
+        plt.show()
+
+        # align depth image with rgb image
+        src_points = np.array([
+        [525, 564],
+        [577, 397],
+        [872, 389],
+        [792, 310],
+        ], dtype=np.float32)
+
+        # Define the destination points (transformed coordinates)
+        dst_points = np.array([
+            [516, 567],
+            [569, 397],
+            [867, 390],
+            [787, 307],
+        ], dtype=np.float32)
+
+        H, _ = cv2.findHomography(src_points, dst_points)
+        depthImage = cv2.warpPerspective(depthImage, H, (cnt_image.shape[1], cnt_image.shape[0])) 
+        
 
         u, v = np.meshgrid(np.arange(depthImage.shape[1]), np.arange(depthImage.shape[0]))  
         pixel_coords = np.stack([u, v, np.ones_like(u)], axis=0).reshape(3, -1)
