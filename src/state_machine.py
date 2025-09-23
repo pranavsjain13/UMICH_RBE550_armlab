@@ -47,6 +47,8 @@ class StateMachine():
             [350, 230],
         ]
 
+        self.detected_blocks = None
+        
     def set_waypoints(self, waypoints):
         self.waypoints = waypoints
         print(waypoints)
@@ -99,8 +101,14 @@ class StateMachine():
             self.manual()
 
 
-    """Functions run for each state"""
 
+    """Functions run for each state"""
+    def detect(self):
+        """!
+        @brief      Detect the blocks
+        """
+        self.detected_blocks = self.camera.blockDetector()
+        time.sleep(1)
     def manual(self):
         """!
         @brief      Manually control the rxarm
@@ -211,13 +219,6 @@ class StateMachine():
 
         self.next_state = "idle"
         self.status_message = "Calibration successed: Completed Calibration"
-
-    """ TODO """
-    def detect(self):
-        """!
-        @brief      Detect the blocks
-        """
-        time.sleep(1)
 
     def initialize_rxarm(self):
         """!

@@ -103,6 +103,8 @@ class Gui(QMainWindow):
         self.ui.btnUser7.clicked.connect(lambda: self.sm.set_waypoints(self.rxarm.get_learned_positions()))
         self.ui.btnUser8.setText('Reset Learned Positions')
         self.ui.btnUser8.clicked.connect(lambda: self.rxarm.reset_learned_positions())
+        self.ui.btnUser9.setText('Detect')
+        self.ui.btnUser9.clicked.connect(partial(nxt_if_arm_init, 'detect'))
 
         # Sliders
         for sldr in self.joint_sliders:
@@ -152,8 +154,8 @@ class Gui(QMainWindow):
         self.ui.rdoutTheta.setText(str("%+.2f rad" % (pos[4])))
         self.ui.rdoutPsi.setText(str("%+.2f rad" % (pos[5])))
 
-    @pyqtSlot(QImage, QImage, QImage, QImage)
-    def setImage(self, rgb_image, depth_image, tag_image, grid_image):
+    @pyqtSlot(QImage, QImage, QImage, QImage, QImage)
+    def setImage(self, rgb_image, depth_image, tag_image, grid_image, detect_image):
         """!
         @brief      Display the images from the camera.
 
@@ -168,6 +170,8 @@ class Gui(QMainWindow):
             self.ui.videoDisplay.setPixmap(QPixmap.fromImage(tag_image))
         if (self.ui.radioUsr2.isChecked()):
             self.ui.videoDisplay.setPixmap(QPixmap.fromImage(grid_image))
+        if (self.ui.radioUsr3.isChecked()):
+            self.ui.videoDisplay.setPixmap(QPixmap.fromImage(detect_image))
 
     """ Other callback functions attached to GUI elements"""
 
