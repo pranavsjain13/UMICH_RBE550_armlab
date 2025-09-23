@@ -276,6 +276,11 @@ class Camera():
         axes[1].set_ylabel("v (pixels)")
         fig.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04, label="Depth value")
 
+        for ax in axes:
+        ax.set_xticks(np.arange(0, W, step))
+        ax.set_yticks(np.arange(0, H, step))
+        ax.grid(color="gray", linestyle="--", linewidth=0.3, alpha=0.5)
+
         plt.tight_layout()
         plt.show()
 
