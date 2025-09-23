@@ -226,26 +226,29 @@ def IK_geometric(dh_params, pose):
     @return     All four possible joint configurations in a numpy array 4x4 where each row is one possible joint
                 configuration
     """
+    joint_configs = np.zeros((4, 4))
+    print("pose:", pose)
     wrist_center = np.array(pose[0] - dh_params[4][2] * np.cos(pose[3]) * np.cos(pose[4]),
-                             pose[1] - dh_params[4][2] * np.sin(pose[3]) * np.cos(pose[4]),
-                             pose[2] - dh_params[4][2] * np.sin(pose[4])).reshape(3, 1)
+                            pose[1] - dh_params[4][2] * np.sin(pose[3]) * np.cos(pose[4]),
+                            pose[2] - dh_params[4][2] * np.sin(pose[4])).reshape(3, 1)
     print("wrist center:", wrist_center)
-    theta1 = np.array([np.arctan2(wrist_center[1], wrist_center[0]),
-                       np.arctan2(wrist_center[1], wrist_center[0]), 
-                       np.arctan2(wrist_center[1], wrist_center[0]) + np.pi,
-                       np.arctan2(wrist_center[1], wrist_center[0]) + np.pi]).reshape(4, 1)
-    print("theta1:", theta1)
+    joint_configs[:, 0] = np.array([np.arctan2(wrist_center[1], wrist_center[0]),
+                                    np.arctan2(wrist_center[1], wrist_center[0]), 
+                                    np.arctan2(wrist_center[1], wrist_center[0]) + np.pi,
+                                    np.arctan2(wrist_center[1], wrist_center[0]) + np.pi]).reshape(4, 1)
+    print("theta1:", joint_configs[:, 0])
     r = np.sqrt(wrist_center[0]**2 + wrist_center[1]**2)
     print("r:", r)
     s = np.sqrt(r**2 + wrist_center[2]**2)
     print("s:", s)
-    theta3 = np.array([np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
-                       -np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
-                       np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
-                       -np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0])]).reshape(4, 1)
-    print("theta3:", theta3)
-    theta2 = np.array([np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[0]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[0])),
-                       np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[1]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[1])),
-                       np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[2]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[2])),
-                       np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(theta3[3]), dh_params[1][0] + dh_params[2][0] * np.cos(theta3[3])),]).reshape(4, 1)
-    print("theta2:", theta2)
+    joint_configs[:, 2] = np.array([np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                                    -np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                                    np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0]),
+                                    -np.arccos(r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]) / (2 * dh_params[1][0] * dh_params[2][0])]).reshape(4, 1)
+    print("theta3:", joint_configs[:, 2])
+    joint_configs[:, 1] = np.array([np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[0, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[0, 2])),
+                                    np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[1, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[1, 2])),
+                                    np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[2, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[2, 2])),
+                                    np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[3, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[3, 2]))]).reshape(4, 1)
+    print("theta2:", joint_configs[:, 1])
+    
