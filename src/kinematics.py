@@ -77,55 +77,54 @@ def get_transform_from_dh(a, alpha, d, theta):
     ], dtype=np.float32)
 
 
-def get_euler_angles_from_T(T):
-    """!
-    @brief      Gets the euler angles from a transformation matrix.
+# def get_euler_angles_from_T(T):
+#     """!
+#     @brief      Gets the euler angles from a transformation matrix.
 
-                TODO: Implement this function return the 3 Euler angles from a 4x4 transformation matrix T
-                If you like, add an argument to specify the Euler angles used (xyx, zyz, etc.)
+#                 TODO: Implement this function return the 3 Euler angles from a 4x4 transformation matrix T
+#                 If you like, add an argument to specify the Euler angles used (xyx, zyz, etc.)
 
-    @param      T     transformation matrix
+#     @param      T     transformation matrix
 
-    @return     The euler angles from T.
-    """
-    pass
-    R = T[:3, :3]
+#     @return     The euler angles from T.
+#     """
+#     pass
+#     R = T[:3, :3]
     
-    a = np.arctan2(R[1, 2], R[0, 2])
-    b = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
-    r = np.arctan2(R[2, 1], -R[2, 0])
+#     a = np.arctan2(R[1, 2], R[0, 2])
+#     b = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
+#     r = np.arctan2(R[2, 1], -R[2, 0])
         
-    return a, b, r
+#     return a, b, r
 
 
 
-def get_pose_from_T(T):
-    """!
-    @brief      Gets the pose from T.
+# def get_pose_from_T(T):
+#     """!
+#     @brief      Gets the pose from T.
 
-    TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
+#     TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
 
-    @param      T     transformation matrix
+#     @param      T     transformation matrix
 
-    @return     The pose vector from T.
-    """
-    xyz = T[:3, 3]
-    y,p,r = get_euler_angles_from_T(T)
-    # print("xyz:", xyz)
-    # print("ypr:", [y,p,r])
-    pose = np.hstack((xyz, [y,p,r] ))
-    # print("pose:", pose)
-    return pose.tolist()
-    # return [0, 0, 0, 0, 0, 0]
+#     @return     The pose vector from T.
+#     """
+#     xyz = T[:3, 3]
+#     y,p,r = get_euler_angles_from_T(T)
+#     # print("xyz:", xyz)
+#     # print("ypr:", [y,p,r])
+#     pose = np.hstack((xyz, [y,p,r] ))
+#     # print("pose:", pose)
+#     return pose.tolist()
+#     # return [0, 0, 0, 0, 0, 0]
 
 
-def get_euler_angles_from_T(T, order='zyx', degrees=False):
+def get_euler_angles_from_T(T, order='zyx'):
     """!
     @brief      Gets the Euler angles from a transformation matrix.
 
     @param      T        4x4 transformation matrix (numpy.ndarray)
     @param      order    Rotation order (string like 'zyx', 'xyz', 'xyx', etc.)
-    @param      degrees  If True, return angles in degrees. Otherwise, radians.
 
     @return     Tuple of 3 Euler angles in specified order and unit.
     """
@@ -134,22 +133,21 @@ def get_euler_angles_from_T(T, order='zyx', degrees=False):
 
     R_mat = T[:3, :3]
     rot = R.from_matrix(R_mat)
-    return tuple(rot.as_euler(order, degrees=degrees))
+    return rot.as_euler(order, degrees=False).tolist()
 
 
 
-def get_pose_from_T(T, order='zyx', degrees=False):
+def get_pose_from_T(T, order='zyz'):
     """!
     @brief      Gets the 6DOF pose from a 4x4 transformation matrix.
 
     @param      T        4x4 transformation matrix (numpy.ndarray)
     @param      order    Rotation order (string like 'zyx', 'xyz', etc.)
-    @param      degrees  If True, return angles in degrees. Otherwise, radians.
 
     @return     List of 6 values: [x, y, z, angle1, angle2, angle3]
     """
     xyz = T[:3, 3]
-    angles = get_euler_angles_from_T(T, order=order, degrees=degrees)
+    angles = get_euler_angles_from_T(T, order=order)
     pose = np.hstack((xyz, angles))
     return pose.tolist()
 
@@ -217,7 +215,7 @@ def to_s_matrix(w, v):
 def IK_geometric(dh_params, pose):
     """!
     @brief      Get all possible joint configs that produce the pose.
-
+, degrees=False
                 TODO: Convert a desired end-effector pose vector as np.array to joint angles
 
     @param      dh_params  The dh parameters
@@ -228,11 +226,11 @@ def IK_geometric(dh_params, pose):
     """
     joint_configs = np.zeros((4, 5))
     print("pose:", pose)
-    T_06 = FK_dh(dh_params, [0, 0, 0, 0, 0], 5)
-    print("T_06:", T_06)
-    Rot_06 = T_06[:3, :3]
-    print("Rot_06:", Rot_06)
-    wrist_center = np.array(pose - dh_params[4][2] * Rot_06[:, 2]).reshape(3, 1)
+    T_05 = FK_dh(dh_params, [0, 0, 0, 0, 0], 5)
+    print("T_05:", T_05)
+    Rot_05 = T_05[:3, :3]
+    print("Rot_05:", Rot_05)
+    wrist_center = np.array(pose - dh_params[4][2] * Rot_05[:, 2]).reshape(3, 1)
     # wrist_center = np.array(pose[0] - dh_params[4][2] * np.cos(pose[3]) * np.cos(pose[4]),
     #                         pose[1] - dh_params[4][2] * np.sin(pose[3]) * np.cos(pose[4]),
     #                         pose[2] - dh_params[4][2] * np.sin(pose[4])).reshape(3, 1)
@@ -257,5 +255,9 @@ def IK_geometric(dh_params, pose):
                                     np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[3, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[3, 2]))]).reshape(4, 1)
     print("theta2:", joint_configs[:, 1])
 
-
-    
+    T_03 = FK_dh(dh_params, [0, 0, 0, 0, 0], 3)
+    print("T_03:", T_03)
+    Rot_03 = T_03[:3, :3]
+    print("Rot_03:", Rot_03)
+    Rot_35 = np.dot(Rot_03.T, Rot_05)
+    print("Rot_35:", Rot_35)
