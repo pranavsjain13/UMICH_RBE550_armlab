@@ -257,47 +257,47 @@ class Camera():
         rgbImage = cv2.cvtColor(self.VideoFrame, cv2.COLOR_BGR2RGB)
         depthImage = self.DepthFrameRaw
         cnt_image = rgbImage.copy()
-        import matplotlib.pyplot as plt
+        # import matplotlib.pyplot as plt
         
-        H, W = depthImage.shape[:2]
+        # H, W = depthImage.shape[:2]
 
-        fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+        # fig, axes = plt.subplots(1, 2, figsize=(12, 6))
 
-        # RGB
-        axes[0].imshow(rgbImage)
-        axes[0].set_title("RGB Image")
-        axes[0].set_xlabel("u (pixels)")
-        axes[0].set_ylabel("v (pixels)")
+        # # RGB
+        # axes[0].imshow(rgbImage)
+        # axes[0].set_title("RGB Image")
+        # axes[0].set_xlabel("u (pixels)")
+        # axes[0].set_ylabel("v (pixels)")
 
-        # Depth
-        im = axes[1].imshow(depthImage, cmap="viridis")
-        axes[1].set_title("Depth Image")
-        axes[1].set_xlabel("u (pixels)")
-        axes[1].set_ylabel("v (pixels)")
-        fig.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04, label="Depth value")
+        # # Depth
+        # im = axes[1].imshow(depthImage, cmap="viridis")
+        # axes[1].set_title("Depth Image")
+        # axes[1].set_xlabel("u (pixels)")
+        # axes[1].set_ylabel("v (pixels)")
+        # fig.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04, label="Depth value")
 
-        for ax in axes:
-        ax.set_xticks(np.arange(0, W, step))
-        ax.set_yticks(np.arange(0, H, step))
-        ax.grid(color="gray", linestyle="--", linewidth=0.3, alpha=0.5)
+        # for ax in axes:
+        #     ax.set_xticks(np.arange(0, W, 5))
+        #     ax.set_yticks(np.arange(0, H, 5))
+        #     ax.grid(color="gray", linestyle="--", linewidth=0.3, alpha=0.5)
 
-        plt.tight_layout()
-        plt.show()
+        # plt.tight_layout()
+        # plt.show()
 
         # align depth image with rgb image
-        src_points = np.array([
-        [525, 564],
-        [577, 397],
-        [872, 389],
-        [792, 310],
+        dst_points = np.array([
+        [181, 663],
+        [134, 79],
+        [1057, 670],
+        [1115, 85],
         ], dtype=np.float32)
 
         # Define the destination points (transformed coordinates)
-        dst_points = np.array([
-            [516, 567],
-            [569, 397],
-            [867, 390],
-            [787, 307],
+        src_points = np.array([
+            [195, 649],
+            [154, 94],
+            [1052, 660],
+            [1103, 95],
         ], dtype=np.float32)
 
         H, _ = cv2.findHomography(src_points, dst_points)
