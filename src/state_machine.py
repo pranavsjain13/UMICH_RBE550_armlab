@@ -166,11 +166,18 @@ class StateMachine():
         z = self.camera.DepthFrameRaw[pt[1]][pt[0]]
         click_uvd = np.append(pt, z)
 
+<<<<<<< HEAD
         pose1 = [100, 225, 30, 0, np.pi/2, 0]  # above pick point
         import copy
         angles1 = IK_geometric(copy.deepcopy(self.rxarm.dh_params), pose1)
         print("Pick angles: ", angles1)
         reqAngles1 = np.array([angles1[1][0],angles1[1][1],angles1[1][2],angles1[1][3], angles1[1][4]])
+=======
+        pose1 = [100, 225, 30, 0]
+        import copy
+        angles1 = IK_geometric2(copy.deepcopy(self.rxarm.dh_params), pose1)
+        reqAngles1 = np.array([angles1[0],angles1[1],angles1[2],angles1[3],angles1[3]])
+>>>>>>> a35b1b3b35d650f72d28389315357d033dca780d
         self.rxarm.set_positions(reqAngles1)
         
         if not self.next_state == "estop":

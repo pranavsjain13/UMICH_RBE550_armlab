@@ -286,36 +286,30 @@ def IK_geometric(dh_params, pose):
 
 def IK_geometric2(dh_params: np.ndarray, pose: np.ndarray) -> np.ndarray:
     # Unpack pose
-    x, y, z = float(pose[0]), float(pose[1]), float(pose[2])
-    theta, psi = float(pose[4]), float(pose[5])
+    x, y, z, phi = map(float, pose)
     l1 = float(dh_params[0][2])
     l2 = float(dh_params[1][0])
     l3 = float(dh_params[2][0])
     l4 = float(dh_params[4][2])
 
-    # Wrist/tool geometry & final joint
-    tool_angle = np.pi / 2.0 - theta
-    theta5 = _wrap_pi(psi + np.pi)
+    theta = np.arctan2(-x, y)
+    
+    xc, yc, zc = pose[0:3] - l4 * np.array([-np.sin(theta1)*np.cos(phi), np.cos(theta1)*np.cos(phi), -np.sin(phi)], dtype=np.float32)
 
-    # Two shoulder-yaw options (forward / backward)
-    theta1_fwd = np.arctan2(y, x)
-    theta1_bkwd = _wrap_pi(theta1_fwd + np.pi)
+    r = np.sqrt(xc * xc + yc * yc)   
+    s = zc - l1
 
-    def solve_branch(theta1: float, add_pi_to_theta4: bool) -> tuple:
-        """
-        Compute the two elbow configurations (down/up) for a given theta1 branch.
-        Returns ((theta2_down, theta3_for_down, theta4_down),
-                 (theta2_up,   theta3_for_up,   theta4_up))
-        """
-        # Wrist center (subtract tool along its axis)
-        wx = x - l4 * np.cos(theta1) * np.cos(tool_angle)
-        wy = y - l4 * np.sin(theta1) * np.cos(tool_angle)
-        wz = z - l4 * np.sin(tool_angle)
+    theta2 = - np.arctan2(s, r) - np.arctan2(l3*np.sin(theta3), l2 + l3*np.cos(theta3)) + np.pi/2 - np.arctan2(50, 200)
+    theta3 = - np.arccos((r * r + s * s - l2 * l2 - l3 * l3)/(2 * l2 * l3)) + np.pi/2 - np.arctan2(50, 200)
+    theta4 = (theta2 + theta3) - phi 
+    theta5 = 0 #TODO
 
-        # Projected distance and effective height
-        r = np.hypot(wx, wy)
-        zeff = wz - l1
+    if np.sqrt(xc*xc + yc*yc + (zc - l1)*(zc - l1)) > (l2 + l3):
+        return [0, 0, 0, 0, 0]
+    return [theta1, theta2, theta3, theta4, theta5]
+    
 
+<<<<<<< HEAD
         A = np.hypot(r, zeff)  # distance from shoulder to wrist center
 
         # Cosine law for elbow
@@ -392,3 +386,5 @@ def IK_geometric3(dh_params, pose):
     
 
     return joint_configs
+=======
+>>>>>>> a35b1b3b35d650f72d28389315357d033dca780d
