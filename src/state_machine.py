@@ -166,10 +166,11 @@ class StateMachine():
         z = self.camera.DepthFrameRaw[pt[1]][pt[0]]
         click_uvd = np.append(pt, z)
 
-        pose1 = [100, 225, 30, 0, np.pi - 0.1, np.pi]
+        pose1 = [100, 225, 30, 0, np.pi/2, 0]  # above pick point
         import copy
-        angles1 = IK_geometric2(copy.deepcopy(self.rxarm.dh_params), pose1)
-        reqAngles1 = np.array([angles1[1][0],angles1[1][1],angles1[1][2],angles1[1][3],0,self.rxarm.get_gripper_angle()])
+        angles1 = IK_geometric(copy.deepcopy(self.rxarm.dh_params), pose1)
+        print("Pick angles: ", angles1)
+        reqAngles1 = np.array([angles1[1][0],angles1[1][1],angles1[1][2],angles1[1][3], angles1[1][4]])
         self.rxarm.set_positions(reqAngles1)
         
         if not self.next_state == "estop":
@@ -281,9 +282,9 @@ class StateMachine():
         self.next_state = "idle"
 
     def set_gripper_angle(self):
-        if self.rexarm.gripper_state:
+        if self.rxarm.check_gripper_state():
             gripper_angle = 20
-        elif not self.rexarm.gripper_state:
+        elif not self.rxarm.check_gripper_state():
             gripper_angle = -60
         else:
             gripper_angle = 0

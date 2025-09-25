@@ -273,7 +273,7 @@ def IK_geometric(dh_params, pose):
     #                                 np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
     #                                 np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
     #                                 np.arctan2(Rot_35[1, 2], Rot_35[0, 2])]).reshape(4, 1)
-    joint_configs[:, 3] = np.array([pose[3] - joint_configs[:, 1] - joint_configs[:, 2]])
+    joint_configs[:, 3] = pose[3] - joint_configs[:, 1] - joint_configs[:, 2]
     print("theta4:", joint_configs[:, 3])
     # joint_configs[:, 4] = np.array([np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
     #                                 np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
@@ -353,7 +353,7 @@ def IK_geometric2(dh_params: np.ndarray, pose: np.ndarray) -> np.ndarray:
 
     joints = np.zeros((4, 5), dtype=float)
     # Match your original ordering & mapping
-    joints[0, :] = [_wrap_pi(theta1_fwd),  fwd_down[0],  fwd_down[1],  fwd_down[2],  theta5]  # fwd_down
+    joints[0, :] = [_wr3ap_pi(theta1_fwd),  fwd_down[0],  fwd_down[1],  fwd_down[2],  theta5]  # fwd_down
     joints[1, :] = [_wrap_pi(theta1_fwd),  fwd_up[0],    fwd_up[1],    fwd_up[2],    theta5]  # fwd_up
     joints[2, :] = [_wrap_pi(theta1_bkwd), bkwd_down[0], bkwd_down[1], bkwd_down[2], theta5]  # bkwd_down
     joints[3, :] = [_wrap_pi(theta1_bkwd), bkwd_up[0],   bkwd_up[1],   bkwd_up[2],   theta5]  # bkwd_up
@@ -367,3 +367,28 @@ def _wrap_pi(angle: float) -> float:
 def _safe_acos(x: float) -> float:
     """Numerically safe arccos."""
     return np.arccos(np.clip(x, -1.0, 1.0))
+
+def IK_geometric3(dh_params, pose):
+    """!
+    @brief      Get all possible joint configs that produce the pose.
+
+    @param      dh_params  The DH parameters
+    @param      pose       The desired end-effector pose
+    @return     A numpy array of all possible joint configurations
+    """
+    joint_configs = np.zeros((4, 5))
+
+    L5 = dh_params[4][2]
+    wrist_center = np.array([pose[0] - L5 * np.cos(pose[3]),
+                             pose[1] - L5 * np.sin(pose[3]),
+                            pose[2]]).reshape(3, 1)
+    
+    theta1_options = [np.arctan2(wrist_center[1], wrist_center[0]),
+                      np.arctan2(wrist_center[1], wrist_center[0]) + np.pi]
+    
+    r = np.sqrt(wrist_center[0]**2 + wrist_center[1]**2) - L5*np.cos(pose[3])
+    s = wrist_center[2] - dh_params[0][2]
+
+    
+
+    return joint_configs
