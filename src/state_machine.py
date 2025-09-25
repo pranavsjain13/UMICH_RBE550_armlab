@@ -159,7 +159,7 @@ class StateMachine():
 
         self.camera.new_click = False
         while not self.camera.new_click:
-            rospy.sleep(0.1)
+            time.sleep(0.1)
         
         self.camera.new_click = False
         pt = self.camera.last_click
@@ -167,9 +167,10 @@ class StateMachine():
         click_uvd = np.append(pt, z)
 
         pose1 = [100, 225, 30, 0, np.pi - 0.1, np.pi]
-        angles1 = IK_geometric2(deepcopy(dh_params), pose1)
-        reqAngles1 = np.array([angles1[1][0],angles1[1][1],angles1[1][2],angles1[1][3],0,self.set_gripper_angle()])
-        self.rexarm.set_positions(reqAngles1)
+        import copy
+        angles1 = IK_geometric2(copy.deepcopy(self.rxarm.dh_params), pose1)
+        reqAngles1 = np.array([angles1[1][0],angles1[1][1],angles1[1][2],angles1[1][3],0,self.rxarm.get_gripper_angle()])
+        self.rxarm.set_positions(reqAngles1)
         
         if not self.next_state == "estop":
             self.next_state = "idle"
