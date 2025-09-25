@@ -7,6 +7,7 @@ import numpy as np
 import rclpy
 from rxarm import RXArm
 import cv2
+from kinematics import *
 
 class StateMachine():
     """!
@@ -97,7 +98,12 @@ class StateMachine():
 
         if self.next_state == "manual":
             self.manual()
+        
+        if self.next_state == "pick":
+            self.pick()
 
+        if self.next_state == "place":
+            self.place()
 
     """Functions run for each state"""
 
@@ -145,6 +151,48 @@ class StateMachine():
         if not self.next_state == "estop":
             self.next_state = "idle"
 
+    def pick(self):
+        self.status_message = "State: Pick - Click to pick"
+        self.current_state = "pick"
+        print("************Picking************")
+
+
+        self.camera.new_click = False
+        while not self.camera.new_click:
+            rospy.sleep(0.1)
+        
+        self.camera.new_click = False
+        pt = self.camera.last_click
+        z = self.camera.DepthFrameRaw[pt[1]][pt[0]]
+        click_uvd = np.append(pt, z)
+
+        pose1 = [100, 225, 30, 0, np.pi - 0.1, np.pi]
+        angles1 = IK_geometric2(deepcopy(dh_params), pose1)
+        reqAngles1 = np.array([angles1[1][0],angles1[1][1],angles1[1][2],angles1[1][3],0,self.set_gripper_angle()])
+        self.rexarm.set_positions(reqAngles1)
+        
+        if not self.next_state == "estop":
+            self.next_state = "idle"
+
+    def place(self):
+        self.status_message = "State: Place - Click to place"
+        self.current_state = "place"
+        print("************Placing************")
+
+        self.camera.new_click = False
+        while not self.camera.new_click:
+            rospy.sleep(0.1)
+        
+        self.camera.new_click = False
+        pt = self.camera.last_click
+        z = self.camera.DepthFrameRaw[pt[1]][pt[0]]
+        click_uvd = np.append(pt, z)
+
+
+
+
+        if not self.next_state == "estop":
+            self.next_state = "idle"
 
     def calibrate(self):
         """!
