@@ -28,6 +28,8 @@ sys.path.append('../../interbotix_ws/src/interbotix_ros_toolboxes/interbotix_xs_
 from arm import InterbotixManipulatorXS
 from mr_descriptions import ModernRoboticsDescription as mrd
 
+from kinematics import IK_geometric
+
 """
 TODO: Implement the missing functions and add anything you need to support them
 """
@@ -191,7 +193,11 @@ class RXArm(InterbotixManipulatorXS):
 
         # TODO: Change the following function to FK_pox if you're using PoX
         ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
+<<<<<<< HEAD
         # ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
+=======
+        #ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
+>>>>>>> 8addaf05cc583089209b116c9d39f28e5558fd0a
         ee_pose = get_pose_from_T(ee_T, order='zyz')
         IK = IK_geometric(self.dh_params, [ee_pose[0], ee_pose[1], ee_pose[2], 0])
         for i in range(4):
