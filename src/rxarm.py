@@ -13,7 +13,7 @@ You will upgrade some functions and also implement others according to the comme
 """
 import numpy as np
 from functools import partial
-from kinematics import FK_dh, FK_pox, get_pose_from_T
+from kinematics import FK_dh, FK_pox, get_pose_from_T, IK_geometric
 import time
 import csv
 import sys, os
@@ -190,9 +190,14 @@ class RXArm(InterbotixManipulatorXS):
         """
 
         # TODO: Change the following function to FK_pox if you're using PoX
-        # ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
-        ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
+        ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
+        # ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
         ee_pose = get_pose_from_T(ee_T, order='zyz')
+        IK = IK_geometric(self.dh_params, [ee_pose[0], ee_pose[1], ee_pose[2], 0])
+        for i in range(4):
+            for j in range(5):
+                IK[i, j] = IK[i, j] * R2D
+        print("IK:", IK)
         return ee_pose
 
     def get_dh_parameters(self):
