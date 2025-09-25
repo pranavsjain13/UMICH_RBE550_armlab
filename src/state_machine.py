@@ -280,6 +280,14 @@ class StateMachine():
             time.sleep(5)
         self.next_state = "idle"
 
+    def set_gripper_angle(self):
+        if self.rexarm.gripper_state:
+            gripper_angle = 20
+        elif not self.rexarm.gripper_state:
+            gripper_angle = -60
+        else:
+            gripper_angle = 0
+        return gripper_angle
 class StateMachineThread(QThread):
     """!
     @brief      Runs the state machine
