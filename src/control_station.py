@@ -235,7 +235,6 @@ class Gui(QMainWindow):
         # You should make the mouseover text display the (x, y, z) coordinates of the pixel being hovered over
 
         pt = mouse_event.pos()
-        """
         if self.camera.DepthFrameRaw.any() != 0:
             x_fixed, y_fixed = pt.x(), pt.y()
             if self.camera.homography is not None:
@@ -252,20 +251,6 @@ class Gui(QMainWindow):
             world_pos = self.camera.coord_pixel_to_world(x_fixed, y_fixed, z_fixed)
             self.ui.rdoutMouseWorld.setText("(%.0f,%.0f,%.0f)" %
                                                 (world_pos[0], world_pos[1], world_pos[2]))
-        """
-        if self.camera.DepthFrameRaw.any() != 0:
-            z = self.camera.DepthFrameRaw[pt.y()][pt.x()]
-            self.ui.rdoutMousePixels.setText("(%.0f,%.0f,%.0f)" %
-                                             (pt.x(), pt.y(), z))
-            intrinsic = self.camera.intrinsic_matrix
-            extrinsic = self.camera.extrinsic_matrix
-
-            w_c = np.linalg.inv(self.camera.intrinsic_matrix).dot(np.array([pt.x(), pt.y(), 1]).T) * z
-            w_c = np.array([w_c[0], w_c[1], w_c[2], 1])
-            w = np.linalg.inv(self.camera.extrinsic_matrix).dot(w_c)
-            
-            self.ui.rdoutMouseWorld.setText("(%.0f,%.0f,%.0f)" %
-                                             (w[0], w[1], w[2]))
 
 
     def calibrateMousePress(self, mouse_event):
