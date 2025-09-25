@@ -286,84 +286,26 @@ def IK_geometric(dh_params, pose):
 
 def IK_geometric2(dh_params: np.ndarray, pose: np.ndarray) -> np.ndarray:
     # Unpack pose
-    x, y, z = float(pose[0]), float(pose[1]), float(pose[2])
-    theta, psi = float(pose[4]), float(pose[5])
+    x, y, z, phi = map(float, pose)
     l1 = float(dh_params[0][2])
     l2 = float(dh_params[1][0])
     l3 = float(dh_params[2][0])
     l4 = float(dh_params[4][2])
 
-    # Wrist/tool geometry & final joint
-    tool_angle = np.pi / 2.0 - theta
-    theta5 = _wrap_pi(psi + np.pi)
+    theta = np.arctan2(-x, y)
+    
+    xc, yc, zc = pose[0:3] - l4 * np.array([-np.sin(theta1)*np.cos(phi), np.cos(theta1)*np.cos(phi), -np.sin(phi)], dtype=np.float32)
 
-    # Two shoulder-yaw options (forward / backward)
-    theta1_fwd = np.arctan2(y, x)
-    theta1_bkwd = _wrap_pi(theta1_fwd + np.pi)
+    r = np.sqrt(xc * xc + yc * yc)   
+    s = zc - l1
 
-    def solve_branch(theta1: float, add_pi_to_theta4: bool) -> tuple:
-        """
-        Compute the two elbow configurations (down/up) for a given theta1 branch.
-        Returns ((theta2_down, theta3_for_down, theta4_down),
-                 (theta2_up,   theta3_for_up,   theta4_up))
-        """
-        # Wrist center (subtract tool along its axis)
-        wx = x - l4 * np.cos(theta1) * np.cos(tool_angle)
-        wy = y - l4 * np.sin(theta1) * np.cos(tool_angle)
-        wz = z - l4 * np.sin(tool_angle)
+    theta2 = - np.arctan2(s, r) - np.arctan2(l3*np.sin(theta3), l2 + l3*np.cos(theta3)) + np.pi/2 - np.arctan2(50, 200)
+    theta3 = - np.arccos((r * r + s * s - l2 * l2 - l3 * l3)/(2 * l2 * l3)) + np.pi/2 - np.arctan2(50, 200)
+    theta4 = (theta2 + theta3) - phi 
+    theta5 = 0 #TODO
 
-        # Projected distance and effective height
-        r = np.hypot(wx, wy)
-        zeff = wz - l1
+    if np.sqrt(xc*xc + yc*yc + (zc - l1)*(zc - l1)) > (l2 + l3):
+        return [0, 0, 0, 0, 0]
+    return [theta1, theta2, theta3, theta4, theta5]
+    
 
-        A = np.hypot(r, zeff)  # distance from shoulder to wrist center
-
-        # Cosine law for elbow
-        cos_theta3temp = (A * A - l2 * l2 - l3 * l3) / (2.0 * l2 * l3)
-        theta3_temp = _safe_acos(cos_theta3temp)
-
-        # (Keep the same formulation and 0.3 shift)
-        theta3_1 = np.pi / 2.0 - 0.3 - theta3_temp  # "up"
-        theta3_2 = np.pi / 2.0 - 0.3 + theta3_temp  # "down"
-
-        a = l3 * np.sin(theta3_temp)
-        b = l2 + l3 * np.cos(theta3_temp)
-
-        # Down / Up (same as your signs)
-        theta2_down = np.arctan2(zeff, r) - np.arctan2(a, b) + 0.38 - np.pi / 2.0
-        theta2_up   = np.arctan2(zeff, r) + np.arctan2(a, b) + 0.38 - np.pi / 2.0
-
-        # Wrist alignment
-        theta4_down = tool_angle - (theta2_down + theta3_2)
-        theta4_up   = tool_angle - (theta2_up   + theta3_1)
-
-        if add_pi_to_theta4:
-            theta4_down = _wrap_pi(theta4_down + np.pi)
-            theta4_up   = _wrap_pi(theta4_up   + np.pi)
-
-        # Wrap all
-        return (
-            (_wrap_pi(theta2_down), _wrap_pi(theta3_2), _wrap_pi(theta4_down)),
-            (_wrap_pi(theta2_up),   _wrap_pi(theta3_1), _wrap_pi(theta4_up)),
-        )
-
-    # Solve for forward and backward branches
-    (fwd_down, fwd_up) = solve_branch(theta1_fwd, add_pi_to_theta4=False)
-    (bkwd_down, bkwd_up) = solve_branch(theta1_bkwd, add_pi_to_theta4=True)
-
-    joints = np.zeros((4, 5), dtype=float)
-    # Match your original ordering & mapping
-    joints[0, :] = [_wrap_pi(theta1_fwd),  fwd_down[0],  fwd_down[1],  fwd_down[2],  theta5]  # fwd_down
-    joints[1, :] = [_wrap_pi(theta1_fwd),  fwd_up[0],    fwd_up[1],    fwd_up[2],    theta5]  # fwd_up
-    joints[2, :] = [_wrap_pi(theta1_bkwd), bkwd_down[0], bkwd_down[1], bkwd_down[2], theta5]  # bkwd_down
-    joints[3, :] = [_wrap_pi(theta1_bkwd), bkwd_up[0],   bkwd_up[1],   bkwd_up[2],   theta5]  # bkwd_up
-
-    return joints
-
-def _wrap_pi(angle: float) -> float:
-    """Wrap angle to (-pi, pi]."""
-    return (angle + np.pi) % (2 * np.pi) - np.pi
-
-def _safe_acos(x: float) -> float:
-    """Numerically safe arccos."""
-    return np.arccos(np.clip(x, -1.0, 1.0))
