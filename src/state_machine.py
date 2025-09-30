@@ -179,10 +179,11 @@ class StateMachine():
 
         target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2]), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
-        target_angle = IK_numerical(target_position, init_angle[1:4])
-        # target_angle = IK_geometric2(self.rxarm.dh_params, pose1)
-        print("Moving to above pick position: ", target_angle)
-        self.rxarm.set_positions(target_angle)
+        # target_angle = IK_numerical(target_position, init_angle[1:4])
+        target_angle = IK_geometric(self.rxarm.dh_params, pose1)
+        RAD2DEG = 180.0/np.pi
+        print("Moving to above pick position: ", target_angle*RAD2DEG)
+        self.rxarm.set_positions(target_angle[0])
         time.sleep(5)
         
         if not self.next_state == "estop":

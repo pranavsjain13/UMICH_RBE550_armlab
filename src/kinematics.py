@@ -189,7 +189,7 @@ def FK_pox(joint_angles, m_mat, s_lst):
         T = np.dot(T, expm(S_matrix * (joint_angles[i] - offset[i])))
     T= np.dot(T, m_mat)
 
-    print("T from FK_pox:", T)
+    # print("T from FK_pox:", T)
     return T
 
 
@@ -360,3 +360,82 @@ def IK_numerical(target_position, initial_theta):
             [target_position[0], target_position[1], target_position[2], 0.9 * target_position[3], 0]
         )
         return IK_numerical(new_target, initial_theta)
+
+def IK_geometric3(dh_params, pose):
+    """!
+    @brief      Get all possible joint configs that produce the pose.
+
+                TODO: Convert a desired end-effector pose vector as np.array to joint angles
+
+    @param      dh_params  The dh parameters
+    @param      pose       The desired pose vector as np.array 
+
+    @return     All four possible joint configurations in a numpy array 4x4 where each row is one possible joint
+                configuration
+    """
+    print("dh_params:", dh_params)
+    joint_configs = np.zeros((4, 5))
+    print("pose:", pose)
+    # T_05 = FK_dh(dh_params, [0, 0, 0, 0, 0], 5)
+    # print("T_05:", T_05)
+    # Rot_05 = T_05[:3, :3]
+    # print("Rot_05:", Rot_05)
+    # wrist_center = np.array([pose[0] - dh_params[4][2] * Rot_05[0, 2],
+    #                         pose[1] - dh_params[4][2] * Rot_05[1, 2],
+    #                         pose[2] - dh_params[4][2] * Rot_05[2, 2]]).reshape(3, 1)
+    # wrist_center = np.array(pose[0] - dh_params[4][2] * np.cos(pose[3]) * np.cos(pose[4]),
+    #                         pose[1] - dh_params[4][2] * np.sin(pose[3]) * np.cos(pose[4]),
+    #                         pose[2] - dh_params[4][2] * np.sin(pose[4])).reshape(3, 1)
+    # print("wrist center:", wrist_center)
+    # print(np.array([np.arctan2(wrist_center[1], wrist_center[0]) + np.pi]))
+    # import math
+    x, y, z, theta, psi = pose
+    l1 = dh_params[0][2]
+    l2 = dh_params[1][0]
+    l3 = dh_params[2][0]
+    l4 = dh_params[4][2]
+    l5 = dh_params[3][0]
+    
+    joint_configs[:, 0] = np.array([np.arctan2(pose[1], pose[0]),
+                                    np.arctan2(pose[1], pose[0]),
+                                    np.arctan2(pose[1], pose[0]) + np.pi,
+                                    np.arctan2(pose[1], pose[0]) + np.pi])
+    print("theta1:", joint_configs[:, 0])
+    r = np.sqrt(pose[0]**2 + pose[1]**2)
+    print("r:", r)
+    s = np.sqrt(r**2 + pose[2]**2)
+    print("s:", s)
+    cos_theta3 = (r**2 + s**2 - dh_params[1][0]**2 - dh_params[2][0]**2) / (2 * dh_params[1][0] * dh_params[2][0])
+    cos_theta3 = np.clip(cos_theta3, -1, 1)  # Clip to avoid numerical issues
+    joint_configs[:, 2] = np.array([np.arccos(cos_theta3) - dh_params[2][3],
+                                    -np.arccos(cos_theta3) - dh_params[2][3],
+                                    np.arccos(cos_theta3) - dh_params[2][3],
+                                    -np.arccos(cos_theta3) - dh_params[2][3]])
+    print("theta3:", joint_configs[:, 2])
+    joint_configs[:, 1] = np.array([np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[0, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[0, 2])),
+                                    np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[1, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[1, 2])),
+                                    np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[2, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[2, 2])),
+                                    np.arctan2(s, r) - np.arctan2(dh_params[2][0] * np.sin(joint_configs[3, 2]), dh_params[1][0] + dh_params[2][0] * np.cos(joint_configs[3, 2]))])
+    print("theta2:", joint_configs[:, 1])
+
+    # T_03 = FK_dh(dh_params, [0, 0, 0, 0, 0], 3)
+    # print("T_03:", T_03)
+    # Rot_03 = T_03[:3, :3]
+    # print("Rot_03:", Rot_03)
+    # Rot_35 = np.dot(Rot_03.T, Rot_05)
+    # print("Rot_35:", Rot_35)
+
+    # joint_configs[:, 3] = np.array([np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
+    #                                 np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
+    #                                 np.arctan2(Rot_35[1, 2], Rot_35[0, 2]),
+    #                                 np.arctan2(Rot_35[1, 2], Rot_35[0, 2])]).reshape(4, 1)
+    joint_configs[:, 3] = pose[3] - joint_configs[:, 1] - joint_configs[:, 2]
+    print("theta4:", joint_configs[:, 3])
+    # joint_configs[:, 4] = np.array([np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
+    #                                 np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
+    #                                 np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2]),
+    #                                 np.arctan2(np.sqrt(Rot_35[0, 2]**2 + Rot_35[1, 2]**2), Rot_35[2, 2])]).reshape(4, 1)
+    # print("theta5:", joint_configs[:, 4])
+    
+
+    return joint_configs
