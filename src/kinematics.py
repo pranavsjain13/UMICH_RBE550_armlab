@@ -361,6 +361,32 @@ def IK_numerical(target_position, initial_theta):
         )
         return IK_numerical(new_target, initial_theta)
 
+
+
+def IK_error(dh_params, pose):
+    x, y, z, theta, psi = pose
+
+    l1 = dh_params[0][2]
+    l2 = dh_params[1][0]
+    l3 = dh_params[2][0]
+    l4 = dh_params[4][2]
+    l5 = dh_params[3][0]
+
+    Lbase = 50  # Base diameter
+    point_length = np.sqrt(x**2 + y**2 + (z - l1)**2)
+    arm_length = l1 + l2 + l3 + l4 + l5
+
+    if((point_length > arm_length) or (point_length < (Lbase/2)) or (z < 0) or (z > arm_length - l5)):
+        return True
+    else:
+        return False
+    
+def checkIKAngles(joint_angles):
+    for angle in joint_angles:
+        if angle < -np.pi or angle > np.pi:
+            return True
+    return False
+
 def IK_geometric3(dh_params, pose):
     """!
     @brief      Get all possible joint configs that produce the pose.
@@ -376,7 +402,11 @@ def IK_geometric3(dh_params, pose):
     print("dh_params:", dh_params)
     joint_configs = np.zeros((4, 5))
     print("pose:", pose)
-    
+
+    if(IK_error(dh_params, pose)):
+        print("Pose is unreachable")
+        return [0, 0, 0, 0, 0]
+
     x, y, z, theta, psi = pose
     l1 = dh_params[0][2]
     l2 = dh_params[1][0]

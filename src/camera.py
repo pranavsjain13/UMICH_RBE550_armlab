@@ -581,7 +581,7 @@ class VideoThread(QThread):
                 detect_frame = self.camera.convertQtDetectFrame()
                 if ((rgb_frame != None) & (depth_frame != None)):
                     self.updateFrame.emit(
-                        rgb_frame, depth_frame, tag_frame, grid_frame, detect_fram)
+                        rgb_frame, depth_frame, tag_frame, grid_frame, detect_frame)
                 self.executor.spin_once() # comment this out when run this file alone.
                 elapsed_time = time.time() - start_time
                 sleep_time = max(0.03 - elapsed_time, 0)
