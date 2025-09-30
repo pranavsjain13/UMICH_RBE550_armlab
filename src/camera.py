@@ -287,7 +287,7 @@ class Camera():
         cv2.rectangle(mask, (119,0),(1147,713), 255, cv2.FILLED) # outer boundary
         cv2.rectangle(mask, (510,363),(720,713), 0, cv2.FILLED) # robo arm space
 
-        contours, _ = cv2.findContours(cv2.bitwise_and(cv2.inRange(depth_points, 0, 160), mask), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        contours, _ = cv2.findContours(cv2.bitwise_and(cv2.inRange(depth_points, -10, 160), mask), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
         H, W = depth_points.shape
         FONT = cv2.FONT_HERSHEY_SIMPLEX
@@ -295,7 +295,6 @@ class Camera():
         for contour in contours:
             if contour.shape[0] < 3:
                 continue
-
             pts = contour.reshape(-1, 2)
             pts[:, 0] = np.clip(pts[:, 0], 0, W - 1)
             pts[:, 1] = np.clip(pts[:, 1], 0, H - 1)
@@ -322,7 +321,7 @@ class Camera():
                 z_loc = z_ref
 
             in_range = (depth_values >= (z_ref - 5.0)) & (depth_values <= z_ref + 1e-6)
-            filt_pts = pts[in_range]
+            filt_pts = pts#[in_range]
             if filt_pts.shape[0] < 3:
                 continue
             if not np.array_equal(filt_pts[0], filt_pts[-1]):
@@ -333,25 +332,26 @@ class Camera():
 
             (rcx, rcy), (w, h), theta = cv2.minAreaRect(contour)
             area = cv2.contourArea(contour)
-            if area < 200:
+            if area < 10:
                 continue
-            if abs(w - h) / max(w, h) > 0.2:
-                continue
-            rect_area = max(w * h, 1e-6)
-            if area / rect_area < 0.8:
-                continue
+            
+            # if abs(w - h) / max(w, h) > 0.2:
+            #     continue
+            # rect_area = max(w * h, 1e-6)
+            # if area / rect_area < 0.8:
+            #     continue
 
             fill_mask = np.zeros_like(depth_points, dtype=np.uint8)
             cv2.drawContours(fill_mask, [contour], -1, 255, cv2.FILLED)
             region_vals = depth_points[fill_mask == 255]
-            if region_vals.size > 0:
-                med_region = float(np.median(region_vals))
-                if med_region / max(z_ref, 1e-6) < 0.95:
-                    continue
+            #if region_vals.size > 0:
+            #    med_region = float(np.median(region_vals))
+            #    if med_region / max(z_ref, 1e-6) < 0.95:
+            #        continue
 
             xi, yi = int(round(rcx)), int(round(rcy))
-            if not (0 <= xi < W and 0 <= yi < H):
-                continue
+            #if not (0 <= xi < W and 0 <= yi < H):
+            #    continue
             world_xyz = world_points[yi, xi, :].astype(np.float32)
             world_xyz[2] = z_loc  
 
