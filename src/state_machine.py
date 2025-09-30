@@ -206,6 +206,10 @@ class StateMachine():
         self.rxarm.set_positions(target_angle)
         time.sleep(move_time)
 
+        point = [0.0,       0.0,      0.0,          0.0,        0.0]
+        self.rxarm.set_positions(point)
+        time.sleep(move_time)
+        
         if not self.next_state == "estop":
             self.next_state = "idle"
 
@@ -247,6 +251,9 @@ class StateMachine():
         target_angle = IK_numerical(target_position, init_angle[1:4])
         self.rxarm.set_positions(target_angle)
         time.sleep(move_time)
+
+        point = [0.0,       0.0,      0.0,          0.0,        0.0]
+        self.rxarm.set_positions(point)
 
         if not self.next_state == "estop":
             self.next_state = "idle"
