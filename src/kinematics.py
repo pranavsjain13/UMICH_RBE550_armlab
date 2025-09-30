@@ -37,7 +37,7 @@ def FK_dh(dh_params, joint_angles, link):
                 return a transformation matrix representing the pose of the desired link
 
                 note: phi is the euler angle about the y-axis in the base frame
-                         theta]
+                         thetoffset = np.array([0.09, 0.79, 3.08, 0.62])a]
     @param      joint_angles  The joint angles of the links
     @param
     @param      dh_params     The dh parameters as a 2D list each row represents a link and has the format [a, alpha, d,
@@ -45,6 +45,7 @@ def FK_dh(dh_params, joint_angles, link):
 
     @return     a transformation matrix representing the pose of the desired link
     """
+    # offset = np.array([0.09, 0.88, 3.52, 0.62, -0.09])  # Offset for each joint
     A_i = np.eye(4)
     for i in range(link):
         a, alpha, d, theta = dh_params[i]
@@ -166,6 +167,8 @@ def FK_pox(joint_angles, m_mat, s_lst):
 
     @return     a 4x4 homogeneous matrix representing the pose of the desired link
     """
+    # offset = np.array([0.09, 0.88, 3.52, 0.62, -0.09])  # Offset for each joint
+    offset = np.array([0.0, 0.0, 0.0, 0.0, 0.0])  # Offset for each joint
     T = np.eye(4)
     # print("T init:", T)
     # print("s_lst input:", s_lst)
@@ -183,7 +186,7 @@ def FK_pox(joint_angles, m_mat, s_lst):
         # print("w:", w, "\nv:", v)
         S_matrix = to_s_matrix(w,v)
         # print("S_matrix:", S_matrix)
-        T = np.dot(T, expm(S_matrix * joint_angles[i]))
+        T = np.dot(T, expm(S_matrix * (joint_angles[i] - offset[i])))
     T= np.dot(T, m_mat)
 
     print("T from FK_pox:", T)
