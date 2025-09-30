@@ -28,7 +28,7 @@ sys.path.append('../../interbotix_ws/src/interbotix_ros_toolboxes/interbotix_xs_
 from arm import InterbotixManipulatorXS
 from mr_descriptions import ModernRoboticsDescription as mrd
 
-from kinematics import IK_geometric
+from kinematics import IK_geometric, IK_numerical
 
 """
 TODO: Implement the missing functions and add anything you need to support them

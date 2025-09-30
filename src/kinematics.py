@@ -9,7 +9,7 @@ import numpy as np
 # expm is a matrix exponential function
 from scipy.linalg import expm
 from scipy.spatial.transform import Rotation as R
-
+from scipy.optimize import fsolve
 
 def clamp(angle):
     """!
@@ -308,4 +308,52 @@ def IK_geometric2(dh_params: np.ndarray, pose: np.ndarray) -> np.ndarray:
         return [0, 0, 0, 0, 0]
     return [theta1, theta2, theta3, theta4, theta5]
     
+def EQ_numerical_IK(theta, xd, yd, zd, pitch):
+    l0, l1, l2, l3 = 103.91, 205.73, 200.0, 174.15
 
+    #Goal
+    objectives = [np.sqrt(xd**2 + yd**2), zd, pitch]
+
+    #Kinematics
+    K1 = (
+        l1 * cos(-theta[0] + np.arctan(2))
+        + l2 * cos(-(theta[0] + theta[1]))
+        + l3 * cos(-(theta[0] + theta[1] + theta[2]))
+    )
+
+    K2 = (
+        l0
+        + l1 * sin(-theta[0] + np.arctan(2))
+        + l2 * sin(-(theta[0] + theta[1]))
+        + l3 * sin(-(theta[0] + theta[1] + theta[2]))
+    )
+
+    K3 = theta[0] + theta[1] + theta[2]
+
+    #COST
+    return [K1 - objectives[0], K2 - objectives[1], K3 - objectives[2]]
+
+
+def IK_numerical(target_position, initial_theta):
+
+    xd, yd, zd, roll, pitch = target_position
+
+    solve = fsolve(
+        EQ_numerical_IK, initial_theta, args=(xd, yd, zd, pitch)
+    )
+
+    # Base rotation
+    theta1 = -np.arctan2(xd, yd)
+
+    # End-effector rotation (placeholder)
+    #theta5 = theta1 + roll
+    theta5 = 0.0
+
+    # Recursion if solution is outside range
+    if np.max(np.abs(np.array([theta1, solve[0], solve[1], solve[2], theta5]))) < 3.14:
+        return np.array([theta1, solve[0], solve[1], solve[2], theta5])
+    else:
+        new_target = target_position - np.array(
+            [0.995 * target_position[0], 0.995 * target_position[1], 0.995 * target_position[2], 0.9 * target_position[3], 0, 0]
+        )
+        return IK_numerical(new_target, initial_theta)
