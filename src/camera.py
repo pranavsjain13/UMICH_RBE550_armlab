@@ -333,7 +333,7 @@ class Camera():
 
             (rcx, rcy), (w, h), theta = cv2.minAreaRect(contour)
             area = cv2.contourArea(contour)
-            if area < 400:
+            if area < 200:
                 continue
             if abs(w - h) / max(w, h) > 0.2:
                 continue
@@ -355,11 +355,15 @@ class Camera():
             world_xyz = world_points[yi, xi, :].astype(np.float32)
             world_xyz[2] = z_loc  
 
+
             color = get_color(rgbImage, contour, colors)
 
             cv2.putText(cnt_image, color, (cX - 30, cY + 40), FONT, 0.8, (0, 0, 0), 2)
-            cv2.putText(cnt_image, f"{world_xyz[0]:.1f}, {world_xyz[1]:.1f}, {world_xyz[2]:.1f}",
+            cv2.putText(cnt_image, f"{world_xyz[0]:.1f}, {world_xyz[1]:.1f}, {world_xyz[2]:.1f}, {theta:.1f}, {w*h:.1f}",
                         (cX - 30, cY - 20), FONT, 0.5, (255, 255, 255), 2)
+
+            #theta : angle 
+            #sizerect: w*h
 
         cnt_image = cv2.cvtColor(cnt_image, cv2.COLOR_RGB2BGR)
         self.DetectFrame = cnt_image
