@@ -151,6 +151,10 @@ class StateMachine():
         if not self.next_state == "estop":
             self.next_state = "idle"
 
+    def get_block_xyz_from_click(self, click_uvd):
+        click_xyz = self.camera.coord_pixel_to_world(click_uvd[0], click_uvd[1], click_uvd[2]).flatten().tolist()
+            return click_xyz
+
     def pick(self):
         self.status_message = "State: Pick - Click to pick"
         self.current_state = "pick"
@@ -166,6 +170,10 @@ class StateMachine():
         z = self.camera.DepthFrameRaw[pt[1]][pt[0]]
         click_uvd = np.append(pt, z)
 
+        target_world_pos = self.get_block_xyz_from_click(click_uvd)
+
+        self.rxarm.go_to_home_pose(moving_time=2, accel_time=0.5, blocking=True)
+
         """
         pose1 = [100, 225, 30, 0]
         import copy
@@ -175,16 +183,28 @@ class StateMachine():
         self.rxarm.set_positions(reqAngles1)
         """
 
-        pose1 = [100, 225, 60, 0]
+        pose1 = [target_world_pos[0], target_world_pos[1], target_world_pos[2], 0]
 
-        target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2]), (pose1[3]), np.pi/2])
+        target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
-        # target_angle = IK_geometric2(self.rxarm.dh_params, pose1)
-        print("Moving to above pick position: ", target_angle)
         self.rxarm.set_positions(target_angle)
-        time.sleep(5)
-        
+        time.sleep(move_time)
+
+        target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
+        init_angle = self.rxarm.get_positions()
+        target_angle = self.rxarm.ik_execute(target_position, init_angle)
+        self.rxarm.set_positions(target_angle)
+        time.sleep(move_time)
+        self.closegripper()
+        time.sleep(0.5)
+
+        target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), 0])
+        init_angle = self.rxarm.get_positions()
+        target_angle = self.rxarm.ik_execute(target_position, init_angle)
+        self.rxarm.set_positions(target_angle)
+        time.sleep(move_time)
+
         if not self.next_state == "estop":
             self.next_state = "idle"
 
@@ -195,15 +215,36 @@ class StateMachine():
 
         self.camera.new_click = False
         while not self.camera.new_click:
-            rospy.sleep(0.1)
+            time.sleep(0.1)
         
         self.camera.new_click = False
         pt = self.camera.last_click
         z = self.camera.DepthFrameRaw[pt[1]][pt[0]]
         click_uvd = np.append(pt, z)
 
+        target_world_pos = self.get_block_xyz_from_click(click_uvd)
 
+        pose1 = [target_world_pos[0], target_world_pos[1], target_world_pos[2], 0]
 
+        target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+        init_angle = self.rxarm.get_positions()
+        target_angle = self.rxarm.ik_execute(target_position, init_angle)
+        self.rxarm.set_positions(target_angle)
+        time.sleep(move_time)
+
+        target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+        init_angle = self.rxarm.get_positions()
+        target_angle = self.rxarm.ik_execute(target_position, init_angle)
+        self.rxarm.set_positions(target_angle)
+        time.sleep(move_time)
+        self.opengripper()
+        time.sleep(0.5)
+
+        target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+        init_angle = self.rxarm.get_positions()
+        target_angle = self.rxarm.ik_execute(target_position, init_angle)
+        self.rxarm.set_positions(target_angle)
+        time.sleep(s)
 
         if not self.next_state == "estop":
             self.next_state = "idle"
