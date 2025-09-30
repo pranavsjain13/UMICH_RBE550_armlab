@@ -179,7 +179,9 @@ class StateMachine():
 
         target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2]), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
-        target_angle = IK_numerical(copy.deepcopy(self.rxarm.dh_params), target_position, init_angle[1:4])
+        target_angle = IK_numerical(target_position, init_angle[1:4])
+        # target_angle = IK_geometric2(self.rxarm.dh_params, pose1)
+        print("Moving to above pick position: ", target_angle)
         self.rxarm.set_positions(target_angle)
         time.sleep(5)
         
@@ -248,10 +250,21 @@ class StateMachine():
         print("Detected points (2D+d): ", detectionPoints)
         print("Object points (3D): ", objectPoints)
         
-        retval, rvec, tvec = cv2.solvePnP(objectPoints, detectionPoints_xy, self.camera.intrinsic_matrix, None, flags=cv2.SOLVEPNP_IPPE)
+        retval, rvec, tvec = cv2.solvePnP(objectPoints, detectionPoints_xy, self.camera.intrinsic_matrix, None)#, flags=cv2.SOLVEPNP_IPPE)
         rmat, _ = cv2.Rodrigues(rvec)
         tvec = tvec.astype(np.float32)
 
+        theta = -np.arctan2(18, 670)
+        Rot_x = np.array([[1, 0, 0],
+                           [0, np.cos(theta), -np.sin(theta)],
+                           [0, np.sin(theta), np.cos(theta)]])
+        
+        psi = np.arctan2(15, 670)
+        Rot_y = np.array([[np.cos(psi), 0, np.sin(psi)],
+                           [0, 1, 0],
+                           [-np.sin(psi), 0, np.cos(psi)]])
+        
+        rmat = rmat @ Rot_x.T @ Rot_y.T
         extrinsic_temp = np.column_stack((rmat.astype(np.float32), tvec))    # 3x4
         extrinsic_pad  = np.array([0, 0, 0, 1], dtype=np.float32)
         self.camera.extrinsic_matrix = np.row_stack((extrinsic_temp, extrinsic_pad))  # 4x4

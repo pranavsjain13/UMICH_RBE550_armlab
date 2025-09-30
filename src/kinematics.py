@@ -316,16 +316,16 @@ def EQ_numerical_IK(theta, xd, yd, zd, pitch):
 
     #Kinematics
     K1 = (
-        l1 * cos(-theta[0] + np.arctan(2))
-        + l2 * cos(-(theta[0] + theta[1]))
-        + l3 * cos(-(theta[0] + theta[1] + theta[2]))
+        l1 * np.cos(-theta[0] + np.arctan(2))
+        + l2 * np.cos(-(theta[0] + theta[1]))
+        + l3 * np.cos(-(theta[0] + theta[1] + theta[2]))
     )
 
     K2 = (
         l0
-        + l1 * sin(-theta[0] + np.arctan(2))
-        + l2 * sin(-(theta[0] + theta[1]))
-        + l3 * sin(-(theta[0] + theta[1] + theta[2]))
+        + l1 * np.sin(-theta[0] + np.arctan(2))
+        + l2 * np.sin(-(theta[0] + theta[1]))
+        + l3 * np.sin(-(theta[0] + theta[1] + theta[2]))
     )
 
     K3 = theta[0] + theta[1] + theta[2]
@@ -354,6 +354,6 @@ def IK_numerical(target_position, initial_theta):
         return np.array([theta1, solve[0], solve[1], solve[2], theta5])
     else:
         new_target = target_position - np.array(
-            [0.995 * target_position[0], 0.995 * target_position[1], 0.995 * target_position[2], 0.9 * target_position[3], 0, 0]
+            [target_position[0], target_position[1], target_position[2], 0.9 * target_position[3], 0]
         )
         return IK_numerical(new_target, initial_theta)

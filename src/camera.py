@@ -183,9 +183,16 @@ class Camera():
         self.intrinsic_matrix_inv = np.linalg.pinv(self.intrinsic_matrix)
 
     def coord_pixel_to_world(self, u, v, z):
+        offset = [-19, -8, -24]
+        offset[2] += (720 - u) * 0.01
+        # offset = [0, 0, 0]
+        # theta = np.arctan2(42, 670)
+        # Rot_x = np.array([[1, 0, 0],
+        #                   [0, np.cos(theta), -np.sin(theta)],
+        #                   [0, np.sin(theta), np.cos(theta)]])
         index = np.array([u, v, 1]).reshape((3,1))
         pos_camera = z * np.matmul(self.intrinsic_matrix_inv, index)
-        temp_pos = np.array([pos_camera[0][0], pos_camera[1][0], pos_camera[2][0], 1]).reshape((4,1))
+        temp_pos = np.array([pos_camera[0][0]+offset[0], pos_camera[1][0]+offset[1], pos_camera[2][0]+offset[2], 1]).reshape((4,1))
         # print("Extrinsic Matrix Inverse: ", self.extrinsic_matrix_inv)
         world_pos = np.matmul(self.extrinsic_matrix_inv, temp_pos)
         return world_pos.flatten()[:3]
