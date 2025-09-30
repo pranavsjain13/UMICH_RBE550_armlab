@@ -349,8 +349,8 @@ def IK_numerical(target_position, initial_theta):
     theta1 = -np.arctan2(xd, yd)
 
     # End-effector rotation (placeholder)
-    #theta5 = theta1 + roll
-    theta5 = 0.0
+    theta5 = theta1 + roll
+    #theta5 = 0.0
 
     # Recursion if solution is outside range
     if np.max(np.abs(np.array([theta1, solve[0], solve[1], solve[2], theta5]))) < 3.14:
@@ -395,7 +395,7 @@ def IK_geometric3(dh_params, pose):
     l3 = dh_params[2][0]
     l4 = dh_params[4][2]
     l5 = dh_params[3][0]
-    
+
     joint_configs[:, 0] = np.array([np.arctan2(pose[1], pose[0]),
                                     np.arctan2(pose[1], pose[0]),
                                     np.arctan2(pose[1], pose[0]) + np.pi,
