@@ -357,7 +357,7 @@ def IK_numerical(target_position, initial_theta):
         return np.array([theta1, solve[0], solve[1], solve[2], theta5])
     else:
         new_target = target_position - np.array(
-            [target_position[0], target_position[1], target_position[2], 0.95 * target_position[3], 0]
+            [target_position[0], target_position[1], target_position[2], 0.90 * target_position[3], 0]
         )
         return IK_numerical(new_target, initial_theta)
 
@@ -416,7 +416,7 @@ def IK_geometric3(dh_params, pose):
     # print("pose:", pose)
 
     if(IK_error(dh_params, pose)):
-        print("Pose is unreachable")
+        #print("Pose is unreachable")
         return [0, 0, 0, 0, 0]
 
     x, y, z, theta, psi = pose
@@ -457,6 +457,6 @@ def IK_geometric3(dh_params, pose):
 
     ik_angle = checkIKAngles(dh_params, pose, joint_configs)
     R2D = 180.0 / np.pi
-    print("Chosen Joint Angles:", ik_angle*R2D)
+    #print("Chosen Joint Angles:", ik_angle*R2D)
 
     return ik_angle
