@@ -319,14 +319,14 @@ def EQ_numerical_IK(theta, xd, yd, zd, pitch):
 
     #Kinematics
     K1 = (
-        l1 * np.cos(-theta[0] + np.arctan(2))
+        l1 * np.cos(-theta[0] + np.arctan(0.1))
         + l2 * np.cos(-(theta[0] + theta[1]))
         + l3 * np.cos(-(theta[0] + theta[1] + theta[2]))
     )
 
     K2 = (
         l0
-        + l1 * np.sin(-theta[0] + np.arctan(2))
+        + l1 * np.sin(-theta[0] + np.arctan(0.1))
         + l2 * np.sin(-(theta[0] + theta[1]))
         + l3 * np.sin(-(theta[0] + theta[1] + theta[2]))
     )
@@ -386,14 +386,21 @@ def checkIKAngles(dh_params, pose, joint_angles):
     corr_angle = [0, 0, 0, 0, 0]
 
     for i in range(len(joint_angles)):
+        # print("joint_angles[i]:", joint_angles[i])
         if((joint_angles[i][1] <= np.pi/2) and (joint_angles[i][2] <= np.pi/2) and (joint_angles[i][3] <= np.pi/2)):
+            # print("Valid angles")
             potential_angle = joint_angles[i]
             fk = FK_dh(dh_params, potential_angle, 5)
+            # print("fk:", fk)
 
-            distance = np.linalg.norm(np.array(pose[:3]) - fk[:3, 3])
+            fk_position = fk[:3, 3]
+            desired_position = np.array(pose[:3])
+            distance = np.linalg.norm(fk_position - desired_position)
+
             if distance < smallest_dist:
                 corr_angle = potential_angle
                 smallest_dist = distance
+    # print("smallest_dist:", smallest_dist)
     return corr_angle
 
 def IK_geometric3(dh_params, pose):
@@ -413,7 +420,7 @@ def IK_geometric3(dh_params, pose):
     # print("pose:", pose)
 
     if(IK_error(dh_params, pose)):
-        #print("Pose is unreachable")
+        print("Pose is unreachable")
         return [0, 0, 0, 0, 0]
 
     x, y, z, theta, psi = pose
@@ -452,7 +459,7 @@ def IK_geometric3(dh_params, pose):
     # print("joint_configs:", joint_configs)
 
     ik_angle = checkIKAngles(dh_params, pose, joint_configs)
-    R2D = 180.0 / np.pi
-    #print("Chosen Joint Angles:", ik_angle*R2D)
+    print("ik_angle:", ik_angle * 180/np.pi)
+    # print("Chosen Joint Angles:", ik_angle * 180.0 // 3.141592)
 
     return ik_angle
