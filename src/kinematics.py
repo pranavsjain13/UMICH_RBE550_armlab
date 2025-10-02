@@ -312,7 +312,7 @@ def IK_geometric2(dh_params: np.ndarray, pose: np.ndarray) -> np.ndarray:
     return [theta1, theta2, theta3, theta4, theta5]
     
 def EQ_numerical_IK(theta, xd, yd, zd, pitch):
-    l0, l1, l2, l3 = 103.91, 205.73, 200.0, 174.15
+    l0, l1, l2, l3 = 103.91, 206.155281281, 200.0, 174.15
 
     #Goal
     objectives = [np.sqrt(xd**2 + yd**2), zd, pitch]
@@ -357,7 +357,7 @@ def IK_numerical(target_position, initial_theta):
         return np.array([theta1, solve[0], solve[1], solve[2], theta5])
     else:
         new_target = target_position - np.array(
-            [target_position[0], target_position[1], target_position[2], 0.9 * target_position[3], 0]
+            [target_position[0], target_position[1], target_position[2], 0.95 * target_position[3], 0]
         )
         return IK_numerical(new_target, initial_theta)
 
@@ -386,7 +386,7 @@ def checkIKAngles(dh_params, pose, joint_angles):
     corr_angle = joint_angles[0]
 
     for i in range(len(joint_angles)):
-        if((joint_angles[i][1] <= 90) and (joint_angles[i][2] <= 90) and (joint_angles[i][3] <= 90)):
+        if((joint_angles[i][1] <= np.pi/2) and (joint_angles[i][2] <= np.pi/2) and (joint_angles[i][3] <= np.pi/2)):
             potential_angle = joint_angles[i]
             fk = FK_dh(dh_params, potential_angle, 5)
 
