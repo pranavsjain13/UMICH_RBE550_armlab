@@ -320,7 +320,7 @@ class StateMachine():
             self.rxarm.set_positions(target_angle)
             time.sleep(sleep_time)
 
-            target_position = np.array([(pose1[0]+15), (pose1[1]+35), (pose1[2] - 70), (pose1[3]), np.pi/2])
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] - 40), (pose1[3]), np.pi/2])
             init_angle = self.rxarm.get_positions()
             target_angle = IK_numerical(target_position, init_angle[1:4])
             self.rxarm.set_positions(target_angle)
