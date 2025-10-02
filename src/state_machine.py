@@ -302,12 +302,12 @@ class StateMachine():
 
             drifting_index += 1
             if float(detection[4]) < 1000.0:
-                destination_points_small[0] += drifting_index + 20
-                destination_points_small[1] += drifting_index + 10
+                destination_points_small[0] += drifting_index + 50
+                destination_points_small[1] += drifting_index + 50
                 destination_points = destination_points_small 
             else:
-                destination_points_large[0] -= drifting_index - 20
-                destination_points_large[1] += drifting_index + 10
+                destination_points_large[0] -= drifting_index - 50
+                destination_points_large[1] += drifting_index + 50
                 destination_points = destination_points_large
             
             #pose1 = [detection[0], detection[1], detection[2], np.pi/2]
@@ -320,7 +320,7 @@ class StateMachine():
             self.rxarm.set_positions(target_angle)
             time.sleep(sleep_time)
 
-            target_position = np.array([(pose1[0]+10), (pose1[1]+10), (pose1[2] - 40), (pose1[3]), np.pi/2])
+            target_position = np.array([(pose1[0]+30), (pose1[1]+30), (pose1[2] - 70), (pose1[3]), np.pi/2])
             init_angle = self.rxarm.get_positions()
             target_angle = IK_numerical(target_position, init_angle[1:4])
             self.rxarm.set_positions(target_angle)
@@ -400,7 +400,7 @@ class StateMachine():
             destination_points = color_destinations[block_color]
 
             # PICK sequence
-            pose1 = [detection[0], detection[1], detection[2], detection[3]]
+            pose1 = [float(detection[0]), float(detection[1]), float(detection[2]), float(detection[3])]
             sleep_time = 2
 
             # Move above the block
@@ -411,7 +411,7 @@ class StateMachine():
             time.sleep(sleep_time)
 
             # Move down to the block
-            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            target_position = np.array([(pose1[0] + 30), (pose1[1] + 30), (pose1[2] - 70), (pose1[3]), np.pi/2])
             init_angle = self.rxarm.get_positions()
             target_angle = IK_numerical(target_position, init_angle[1:4])
             self.rxarm.set_positions(target_angle)
@@ -487,7 +487,7 @@ class StateMachine():
 
         for detection in self.camera.block_detections:
             destination_1[2] += 40
-            pose1 = [detection[0], detection[1], detection[2], detection[3]]
+            pose1 = [float(detection[0]), float(detection[1]), float(detection[2]), float(detection[3])]
             sleep_time = 2
             
             # Move above the block
@@ -498,7 +498,7 @@ class StateMachine():
             time.sleep(sleep_time)
 
             # Move down to the block
-            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            target_position = np.array([(pose1[0] + 30), (pose1[1] + 30), (pose1[2] - 70), (pose1[3]), np.pi/2])
             init_angle = self.rxarm.get_positions()
             target_angle = IK_numerical(target_position, init_angle[1:4])
             self.rxarm.set_positions(target_angle)
@@ -534,7 +534,7 @@ class StateMachine():
             time.sleep(sleep_time)
             
             # Move down to place
-            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] - 10), (pose1[3]), np.pi/2])
             init_angle = self.rxarm.get_positions()
             target_angle = IK_numerical(target_position, init_angle[1:4])
             self.rxarm.set_positions(target_angle)
