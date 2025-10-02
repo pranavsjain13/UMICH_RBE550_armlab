@@ -199,17 +199,12 @@ class Camera():
         self.intrinsic_matrix_inv = np.linalg.pinv(self.intrinsic_matrix)
 
     def coord_pixel_to_world(self, u, v, z):
-        offset = [-19, -8, -24]
-        offset[2] += (720 - u) * 0.01
-        # offset = [0, 0, 0]
-        # theta = np.arctan2(42, 670)
-        # Rot_x = np.array([[1, 0, 0],
-        #                   [0, np.cos(theta), -np.sin(theta)],
-        #                   [0, np.sin(theta), np.cos(theta)]])
+        #offset = [-19, -8, -24]
+        #offset[2] += (720 - u) * 0.01
+        offset = [0, 0, 0]
         index = np.array([u, v, 1]).reshape((3,1))
         pos_camera = z * np.matmul(self.intrinsic_matrix_inv, index)
         temp_pos = np.array([pos_camera[0][0]+offset[0], pos_camera[1][0]+offset[1], pos_camera[2][0]+offset[2], 1]).reshape((4,1))
-        # print("Extrinsic Matrix Inverse: ", self.extrinsic_matrix_inv)
         world_pos = np.matmul(self.extrinsic_matrix_inv, temp_pos)
         return world_pos.flatten()[:3]
 
@@ -221,6 +216,7 @@ class Camera():
                     TODO: Implement your block detector here. You will need to locate blocks in 3D space and put their XYZ
                     locations in self.block_detections
         """
+        blockDetections = np.array([])
         colors = list((
             {'id': 'red', 'color': (19, 15, 110)},
             {'id': 'red', 'color': (46, 23, 183)},
@@ -361,14 +357,170 @@ class Camera():
             cv2.putText(cnt_image, color, (cX - 30, cY + 40), FONT, 0.8, (0, 0, 0), 2)
             cv2.putText(cnt_image, f"{world_xyz[0]:.1f}, {world_xyz[1]:.1f}, {world_xyz[2]:.1f}, {theta:.1f}, {w*h:.1f}",
                         (cX - 30, cY - 20), FONT, 0.5, (255, 255, 255), 2)
-
+            blockDetections = np.append(blockDetections, np.array([world_xyz[0], world_xyz[1], world_xyz[2], theta, w*h, color]))
             #theta : angle 
             #sizerect: w*h
-
+        self.block_detections = blockDetections.reshape((blockDetections.shape[0]/6, 6))
+        
         cnt_image = cv2.cvtColor(cnt_image, cv2.COLOR_RGB2BGR)
         self.DetectFrame = cnt_image
-
         pass
+
+        def blockDetector_for_event(self):
+            """!
+            @brief      Detect blocks from rgb
+
+                        TODO: Implement your block detector here. You will need to locate blocks in 3D space and put their XYZ
+                        locations in self.block_detections
+            """
+            blockDetections = np.array([])
+            colors = list((
+                {'id': 'red', 'color': (19, 15, 110)},
+                {'id': 'red', 'color': (46, 23, 183)},
+                {'id': 'red', 'color': (62, 41, 134)},
+                {'id': 'red', 'color': (64, 54, 187)},
+                {'id': 'red', 'color': (52, 40, 86)},
+                {'id': 'orange', 'color': (25, 80, 170)},
+                {'id': 'orange', 'color': (63, 90, 209)},
+                {'id': 'orange', 'color': (58, 75, 173)},
+                {'id': 'orange', 'color': (23, 68, 150)},
+                {'id': 'yellow', 'color': (30, 150, 200)},
+                {'id': 'green', 'color': (89, 124, 48)}, 
+                {'id': 'green', 'color': (118, 131, 83)},
+                {'id': 'green', 'color': (74, 85, 25)},
+                {'id': 'green', 'color': (48, 74, 33)},
+                {'id': 'blue', 'color': (116, 83, 38)},
+                {'id': 'blue', 'color': (110, 64, 2)},
+                {'id': 'violet', 'color': (118, 70, 52)}, 
+                {'id': 'violet', 'color': (100, 40, 80)}, 
+                {'id': 'violet', 'color': (47, 35, 40)}, 
+                {'id': 'violet', 'color': (72, 57, 65)}, 
+            ))
+
+            def get_color(data, contour, labels):
+                mask = np.zeros(data.shape[:2], dtype="uint8")
+                cv2.drawContours(mask, [contour], -1, 255, -1)
+                # cv2.drawContours(data,[box],0,(200,200,200),2)
+                mean = cv2.mean(data, mask=mask)[:3]
+                # cv2.putText(self.VideoFrame, str(mean), (conX, conY), font, 0.5, (255,255,255), thickness=1)
+                min_dist = (np.inf, None)
+                for label in labels:
+                    d = np.linalg.norm(label["color"] - np.array(mean))
+                    if d < min_dist[0]:
+                        min_dist = (d, label["id"])
+                return min_dist[1] 
+
+
+            if not self.camera_calibrated:
+                print("Camera not calibrated. Block detecting unable to proceed.")
+                return
+            rgbImage = cv2.cvtColor(self.VideoFrame, cv2.COLOR_BGR2RGB)
+            depthImage = self.DepthFrameRaw
+            cnt_image = rgbImage.copy()
+
+            u, v = np.meshgrid(np.arange(depthImage.shape[1]), np.arange(depthImage.shape[0]))  
+            pixel_coords = np.stack([u, v, np.ones_like(u)], axis=0).reshape(3, -1)
+            
+            depths = depthImage.reshape(-1)  
+            camera_points = np.linalg.inv(self.intrinsic_matrix) @ pixel_coords  
+            camera_points *= depths  
+            camera_projected_point = np.vstack([camera_points, np.ones((1, camera_points.shape[1]))])
+            
+            world_points = np.linalg.inv(self.extrinsic_matrix) @ camera_projected_point
+
+            world_points = world_points[:3] / world_points[3]
+            
+            world_points = world_points.T.reshape(rgbImage.shape[0], rgbImage.shape[1], 3)
+            depth_points = world_points[:, :, 2] 
+
+            depth_points = cv2.warpPerspective(depth_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
+            world_points = cv2.warpPerspective(world_points, self.homography, (rgbImage.shape[1], rgbImage.shape[0]))
+            
+            mask = np.zeros_like(depth_points, dtype=np.uint8)
+            cv2.rectangle(mask, (119,0),(1147,713), 255, cv2.FILLED) # outer boundary
+            cv2.rectangle(mask, (510,363),(720,713), 0, cv2.FILLED) # robo arm space
+
+            contours, _ = cv2.findContours(cv2.bitwise_and(cv2.inRange(depth_points, -10, 160), mask), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+            H, W = depth_points.shape
+            FONT = cv2.FONT_HERSHEY_SIMPLEX
+
+            for contour in contours:
+                if contour.shape[0] < 3:
+                    continue
+                pts = contour.reshape(-1, 2)
+                pts[:, 0] = np.clip(pts[:, 0], 0, W - 1)
+                pts[:, 1] = np.clip(pts[:, 1], 0, H - 1)
+
+                depth_values = depth_points[pts[:, 1], pts[:, 0]]
+                if depth_values.size == 0:
+                    continue
+                k = min(20, depth_values.size)
+                z_ref = float(np.median(np.partition(depth_values, depth_values.size - k)[-k:]))
+
+                M = cv2.moments(contour)
+                if M["m00"] == 0:
+                    continue
+                cX = int(M["m10"] / M["m00"])
+                cY = int(M["m01"] / M["m00"])
+
+                circ_mask = np.zeros_like(depth_points, dtype=np.uint8)
+                cv2.circle(circ_mask, (cX, cY), 10, 255, -1)
+                local_vals = depth_points[circ_mask == 255]
+                if local_vals.size > 0:
+                    k_loc = min(20, local_vals.size)
+                    z_loc = float(np.median(np.partition(local_vals, local_vals.size - k_loc)[-k_loc:]))
+                else:
+                    z_loc = z_ref
+
+                in_range = (depth_values >= (z_ref - 5.0)) & (depth_values <= z_ref + 1e-6)
+                filt_pts = pts#[in_range]
+                if filt_pts.shape[0] < 3:
+                    continue
+                if not np.array_equal(filt_pts[0], filt_pts[-1]):
+                    filt_pts = np.vstack([filt_pts, filt_pts[0]])
+                contour = filt_pts.reshape((-1, 1, 2)).astype(np.int32)
+
+                cv2.drawContours(cnt_image, [contour], -1, (0, 255, 255), 1)
+
+                (rcx, rcy), (w, h), theta = cv2.minAreaRect(contour)
+                area = cv2.contourArea(contour)
+                if area < 10:
+                    continue
+                
+                # if abs(w - h) / max(w, h) > 0.2:
+                #     continue
+                # rect_area = max(w * h, 1e-6)
+                # if area / rect_area < 0.8:
+                #     continue
+
+                fill_mask = np.zeros_like(depth_points, dtype=np.uint8)
+                cv2.drawContours(fill_mask, [contour], -1, 255, cv2.FILLED)
+                region_vals = depth_points[fill_mask == 255]
+                #if region_vals.size > 0:
+                #    med_region = float(np.median(region_vals))
+                #    if med_region / max(z_ref, 1e-6) < 0.95:
+                #        continue
+
+                xi, yi = int(round(rcx)), int(round(rcy))
+                #if not (0 <= xi < W and 0 <= yi < H):
+                #    continue
+                world_xyz = world_points[yi, xi, :].astype(np.float32)
+                world_xyz[2] = z_loc  
+
+
+                color = get_color(rgbImage, contour, colors)
+
+                cv2.putText(cnt_image, color, (cX - 30, cY + 40), FONT, 0.8, (0, 0, 0), 2)
+                cv2.putText(cnt_image, f"{world_xyz[0]:.1f}, {world_xyz[1]:.1f}, {world_xyz[2]:.1f}, {theta:.1f}, {w*h:.1f}",
+                            (cX - 30, cY - 20), FONT, 0.5, (255, 255, 255), 2)
+                blockDetections = np.append(blockDetections, np.array([world_xyz[0], world_xyz[1], world_xyz[2], theta, w*h, color]))
+                #theta : angle 
+                #sizerect: w*h
+            self.block_detections = blockDetections.reshape((blockDetections.shape[0]/6, 6))
+            
+            #cnt_image = cv2.cvtColor(cnt_image, cv2.COLOR_RGB2BGR)
+            pass
 
 
     def detectBlocksInDepthImage(self):

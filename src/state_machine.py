@@ -105,6 +105,15 @@ class StateMachine():
         if self.next_state == "place":
             self.place()
 
+        if self.next_state == "event1":
+            self.event1()
+
+        if self.next_state == "event2":
+            self.event2()
+
+        if self.next_state == "event3":
+            self.event3()
+
     """Functions run for each state"""
 
     def manual(self):
@@ -184,19 +193,19 @@ class StateMachine():
         """
 
         pose1 = [target_world_pos[0], target_world_pos[1], target_world_pos[2], np.pi/2]
-        move_time = 3
+        sleep_time = 3
 
         target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
         self.rxarm.set_positions(target_angle)
-        time.sleep(move_time)
+        time.sleep(sleep_time)
 
         target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] - 15), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
         self.rxarm.set_positions(target_angle)
-        time.sleep(move_time)
+        time.sleep(sleep_time)
         self.rxarm.gripper.grasp()
         time.sleep(0.5)
 
@@ -204,11 +213,11 @@ class StateMachine():
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
         self.rxarm.set_positions(target_angle)
-        time.sleep(move_time)
+        time.sleep(sleep_time)
 
         point = [0.0,       0.0,      0.0,          0.0,        0.0]
         self.rxarm.set_positions(point)
-        time.sleep(move_time)
+        time.sleep(sleep_time)
         
         if not self.next_state == "estop":
             self.next_state = "idle"
@@ -230,19 +239,19 @@ class StateMachine():
         target_world_pos = self.get_block_xyz_from_click(click_uvd)
 
         pose1 = [target_world_pos[0], target_world_pos[1], target_world_pos[2], 0]
-        move_time = 3
+        sleep_time = 3
 
         target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
         self.rxarm.set_positions(target_angle)
-        time.sleep(move_time)
+        time.sleep(sleep_time)
 
         target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
         self.rxarm.set_positions(target_angle)
-        time.sleep(move_time)
+        time.sleep(sleep_time)
         self.rxarm.gripper.release()
         time.sleep(0.5)
 
@@ -250,13 +259,290 @@ class StateMachine():
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
         self.rxarm.set_positions(target_angle)
-        time.sleep(move_time)
+        time.sleep(sleep_time)
 
         point = [0.0,       0.0,      0.0,          0.0,        0.0]
         self.rxarm.set_positions(point)
 
         if not self.next_state == "estop":
             self.next_state = "idle"
+
+    def event1(self):#3 large blocks (R G and B), not stacked / large ones to the right of the arm in the negative half plane (negative y coordinates)
+        self.status_message = "State: Event1 - Click to pick"
+        self.current_state = "event1"
+        print("************Event 1************")
+        point = [0.0,       0.0,      0.0,          0.0,        0.0]
+        self.rxarm.set_positions(point)
+        time.sleep(2)
+
+        self.camera.blockDetector_for_event()
+        print(self.camera.block_detections)
+        
+        destination_points_small = [-200.0,       -100.0,      5.0,          0.0,        0.0]
+        destination_points_large = [200.0,       -100.0,      10.0,          0.0,        0.0]
+        drifting_index = 0
+
+        #detection => world_xyz[0], world_xyz[1], world_xyz[2], theta, w*h, color
+        for detection in self.camera.block_detections:
+            drifting_index += 1
+            if detection[4] < 1000:
+                destination_points_small[0] += drifting_index * 20
+                destination_points_small[1] += drifting_index * 10
+                destination_points = destination_points_small 
+            else:
+                destination_points_large[0] -= drifting_index * 20
+                destination_points_large[1] += drifting_index * 10
+                destination_points = destination_points_large
+            
+            #pose1 = [detection[0], detection[1], detection[2], np.pi/2]
+            pose1 = [detection[0], detection[1], detection[2], detection[3]]
+            sleep_time = 2
+
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+            self.rxarm.gripper.grasp()
+            time.sleep(0.5)
+
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            point = [0.0,       0.0,      0.0,          0.0,        0.0]
+            self.rxarm.set_positions(point)
+
+            
+            pose1 = [destination_points[0], destination_points[1], destination_points[2], 0]
+            sleep_time = 2
+
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+            self.rxarm.gripper.release()
+            time.sleep(0.5)
+
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            point = [0.0,       0.0,      0.0,          0.0,        0.0]
+            self.rxarm.set_positions(point)
+            time.sleep(2)
+
+        if not self.next_state == "estop":
+            self.next_state = "idle"
+
+    def event2(self):#Blocks will be placed in a specific configuration based on your selected level, and your team must arrange them in rainbow color order horizontally.
+        self.status_message = "State: Event2 - Click to pick"
+        self.current_state = "event2"
+        print("************Event 2************")
+        point = [0.0,       0.0,      0.0,          0.0,        0.0]
+        self.rxarm.set_positions(point)
+        time.sleep(2)
+
+        self.camera.blockDetector_for_event()
+        print(self.camera.block_detections)
+
+        destination_1 = [-200.0,       170.0,      10.0,          0.0,        0.0]
+        destination_2 = [-170.0,       170.0,      10.0,          0.0,        0.0]
+        destination_3 = [-120.0,       170.0,      10.0,          0.0,        0.0]
+        destination_4 = [-80.0,       170.0,      10.0,          0.0,        0.0]
+        destination_5 = [-40.0,       170.0,      10.0,          0.0,        0.0]
+
+        # Create color-to-destination mapping for ROYGBV order
+        color_destinations = {
+            "red": destination_1,
+            "orange": destination_2,
+            "yellow": destination_3,
+            "green": destination_4,
+            "blue": destination_5,
+        }
+
+        for detection in self.camera.block_detections:
+            #ROYGBV
+            block_color = detection[5]
+            destination_points = color_destinations[block_color]
+
+            # PICK sequence
+            pose1 = [detection[0], detection[1], detection[2], detection[3]]
+            sleep_time = 2
+
+            # Move above the block
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            # Move down to the block
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+            
+            # Grasp the block
+            self.rxarm.gripper.grasp()
+            time.sleep(0.5)
+
+            # Move up with the block
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            # Go to home position
+            point = [0.0, 0.0, 0.0, 0.0, 0.0]
+            self.rxarm.set_positions(point)
+            time.sleep(sleep_time)
+
+            # PLACE sequence
+            pose1 = [destination_points[0], destination_points[1], destination_points[2], 0]
+            sleep_time = 2
+
+            # Move above the destination
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            # Move down to place
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+            
+            # Release the block
+            self.rxarm.gripper.release()
+            time.sleep(0.5)
+
+            # Move up after placing
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            # Return to home position
+            point = [0.0, 0.0, 0.0, 0.0, 0.0]
+            self.rxarm.set_positions(point)
+            time.sleep(2)
+            
+            print(f"Placed {block_color} block at destination")
+
+        if not self.next_state == "estop":
+            self.next_state = "idle"
+
+    def event3(self):#Stacking as many as possible 
+        self.status_message = "State: Event3 - Click to pick"
+        self.current_state = "event3"
+        print("************Event 3************")
+        point = [0.0,       0.0,      0.0,          0.0,        0.0]
+        self.rxarm.set_positions(point)
+        time.sleep(2)
+
+        self.camera.blockDetector_for_event()
+        print(self.camera.block_detections)
+
+        destination_1 = [40.0,       170.0,      0.0,          0.0,        0.0]
+
+        for detection in self.camera.block_detections:
+            destination_1[2] += 40
+            pose1 = [detection[0], detection[1], detection[2], detection[3]]
+            sleep_time = 2
+            
+            # Move above the block
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            # Move down to the block
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+            
+            # Grasp the block
+            self.rxarm.gripper.grasp()
+            time.sleep(0.5)
+            
+            # Move up with the block
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+            
+            # Go to home position
+            point = [0.0, 0.0, 0.0, 0.0, 0.0]
+            self.rxarm.set_positions(point)
+            time.sleep(sleep_time)
+            
+            
+            # PLACE sequence
+            pose1 = [destination_1[0], destination_1[1], destination_1[2], 0]
+            sleep_time = 2
+            
+            
+            # Move above the destination
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+            
+            # Move down to place
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 0), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            # Release the block
+            self.rxarm.gripper.release()
+            time.sleep(0.5)
+            
+            # Move up after placing
+            target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 150), (pose1[3]), np.pi/2])
+            init_angle = self.rxarm.get_positions()
+            target_angle = IK_numerical(target_position, init_angle[1:4])
+            self.rxarm.set_positions(target_angle)
+            time.sleep(sleep_time)
+
+            # Return to home position
+            point = [0.0, 0.0, 0.0, 0.0, 0.0]
+            self.rxarm.set_positions(point)
+            time.sleep(2)
+
+        if not self.next_state == "estop":
+            self.next_state = "idle"
+
 
     def calibrate(self):
         """!
@@ -314,7 +600,21 @@ class StateMachine():
                            [0, 1, 0],
                            [-np.sin(psi), 0, np.cos(psi)]])
         
+
+        offset = [-19, -8, -24]
+
+        #offset[2] += (720 - u) * 0.01 #7~0 should fixed in theta!
+
+        offset[0] = -offset[0]
+        offset[1] = -offset[1]
+        offset[2] = -offset[2]
+
         rmat = rmat @ Rot_x.T @ Rot_y.T
+
+        offset_vec = np.array(offset, dtype=np.float32).reshape(3, 1)
+        offset_in_camera = rmat @ offset_vec
+        tvec = tvec + offset_in_camera
+
         extrinsic_temp = np.column_stack((rmat.astype(np.float32), tvec))    # 3x4
         extrinsic_pad  = np.array([0, 0, 0, 1], dtype=np.float32)
         self.camera.extrinsic_matrix = np.row_stack((extrinsic_temp, extrinsic_pad))  # 4x4

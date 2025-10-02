@@ -107,6 +107,12 @@ class Gui(QMainWindow):
         self.ui.btnUser9.clicked.connect(partial(nxt_if_arm_init, 'pick'))
         self.ui.btnUser10.setText('Placing')
         self.ui.btnUser10.clicked.connect(partial(nxt_if_arm_init, 'place'))
+        self.ui.btnUser11.setText('Event 1')
+        self.ui.btnUser11.clicked.connect(partial(nxt_if_arm_init, 'event1'))
+        self.ui.btnUser12.setText('Event 2')
+        self.ui.btnUser12.clicked.connect(partial(nxt_if_arm_init, 'event2'))
+        self.ui.btnUser13.setText('Event 3')
+        self.ui.btnUser13.clicked.connect(partial(nxt_if_arm_init, 'event3'))
 
         # Sliders
         for sldr in self.joint_sliders:
