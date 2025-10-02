@@ -372,20 +372,32 @@ def IK_error(dh_params, pose):
     l4 = dh_params[4][2]
     l5 = dh_params[3][0]
 
-    Lbase = 50  # Base diameter
+    Lbase = 100  # Base radius
     point_length = np.sqrt(x**2 + y**2 + (z - l1)**2)
     arm_length = l1 + l2 + l3 + l4 + l5
 
-    if((point_length > arm_length) or (point_length < (Lbase/2)) or (z < 0) or (z > arm_length - l5)):
+    if((point_length > arm_length) or (point_length < Lbase) or (z < 0) or (z > arm_length - l5)):
         return True
     else:
         return False
     
-def checkIKAngles(joint_angles):
-    for angle in joint_angles:
-        if angle < -np.pi or angle > np.pi:
-            return True
-    return False
+def checkIKAngles(dh_params, pose, joint_angles):
+    smallest_dist = 99999
+    corr_angle = joint_angles[0]
+
+    for i in range(len(joint_angles)):
+        if((joint_angles[i][1] <= 90) and (joint_angles[i][2] <= 90) and (joint_angles[i][3] <= 90)):
+            potential_angle = joint_angles[i]
+            fk = FK_dh(dh_params, potential_angle, 5)
+
+            distance = 0
+            for j in range(3):
+                distance += pose[j] - fk[j][4]
+            distance = np.sqrt(distance)
+            if distance < smallest_dist:
+                corr_angle = potential_angle
+                smallest_dist = distance
+    return corr_angle
 
 def IK_geometric3(dh_params, pose):
     """!
@@ -413,6 +425,7 @@ def IK_geometric3(dh_params, pose):
     l3 = dh_params[2][0]
     l4 = dh_params[4][2]
     l5 = dh_params[3][0]
+    slanted_angle = dh_params[2][3] # Accounting for the slanted joint
 
     theta1 = np.array([np.arctan2(y, x),
                        np.arctan2(y, x) + np.pi])
@@ -426,32 +439,23 @@ def IK_geometric3(dh_params, pose):
     cos_theta3 = (r**2 + s**2 - l2**2 - l3**2) / (2 * l2 * l3)
     cos_theta3 = np.clip(cos_theta3, -1, 1)  # Clip to avoid numerical issues
 
-    theta3 = np.array([np.arccos(cos_theta3),
-                       -np.arccos(cos_theta3)])
+    theta3 = np.array([np.arccos(cos_theta3) - slanted_angle,
+                       -np.arccos(cos_theta3) - slanted_angle])
     print("theta3:", theta3)
 
     theta2 = np.zeros(2)
     for i in range(len(theta3)):
-        theta2[i] = np.arctan2(s, r) - np.arctan2(l3 * np.sin(theta3[i]), l2 + l3 * np.cos(theta3[i]))
+        theta2[i] = np.arctan2(s, r) - np.arctan2(l3 * np.sin(theta3[i]), l2 + l3 * np.cos(theta3[i])) 
+        theta2[i] += (np.pi/2) - slanted_angle
     print("theta2:", theta2)
 
-    theta4 = np.zeros(4)
-    idx = 0
-    for i in range(len(theta2)):
-        for j in range(len(theta3)):
-            theta4[idx] = theta - (theta2[i] + theta3[j])
-            idx += 1
-    print("theta4:", theta4)
-
-
-    theta5 = np.array([psi])
-    print("theta5:", theta5)
-
-    joint_configs = np.array([[theta1[0], theta2[0], theta3[0], theta4[0], theta5[0]],
-                              [theta1[0], theta2[1], theta3[1], theta4[1], theta5[0]],
-                              [theta1[1], theta2[0], theta3[0], theta4[2], theta5[0]],
-                              [theta1[1], theta2[1], theta3[1], theta4[3], theta5[0]]])
+    joint_configs = np.array([[theta1[0], theta2[0], theta3[0], theta - (theta2[0] + theta3[0]), psi],
+                              [theta1[0], theta2[1], theta3[1], theta - (theta2[1] + theta3[1]), psi],
+                              [theta1[1], theta2[0], theta3[0], theta - (theta2[0] + theta3[0]), psi],
+                              [theta1[1], theta2[1], theta3[1], theta - (theta2[1] + theta3[1]), psi]])
     print("joint_configs:", joint_configs)
     
+    ik_angle = checkIKAngles(dh_params, pose, joint_configs)
+    print("Chosen Joint Angles:", ik_angle)
 
-    return joint_configs
+    return ik_angle

@@ -195,6 +195,12 @@ class StateMachine():
         pose1 = [target_world_pos[0], target_world_pos[1], target_world_pos[2], np.pi/2]
         sleep_time = 3
 
+        # IK GEOMETRIC 3
+        # target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2]), (pose1[3]), 0])
+        # target_angle = IK_geometric3(self.rxarm.dh_params, target_position)
+        # self.rxarm.set_positions(target_angle)
+        # time.sleep(move_time)
+
         target_position = np.array([(pose1[0]), (pose1[1]), (pose1[2] + 50), (pose1[3]), np.pi/2])
         init_angle = self.rxarm.get_positions()
         target_angle = IK_numerical(target_position, init_angle[1:4])
