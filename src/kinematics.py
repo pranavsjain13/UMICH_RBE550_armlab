@@ -430,6 +430,7 @@ def IK_geometric3(dh_params, pose):
     l4 = dh_params[4][2]
     l5 = dh_params[3][0]
     theta1_star = dh_params[0][3]
+    slanted_angle = dh_params[2][3]
 
     theta1 = np.array([np.arctan2(y, x) - theta1_star,
                        np.arctan2(y, x) - theta1_star + np.pi])
@@ -443,13 +444,14 @@ def IK_geometric3(dh_params, pose):
     cos_theta3 = (r**2 + s**2 - l2**2 - l3**2) / (2 * l2 * l3)
     cos_theta3 = np.clip(cos_theta3, -1, 1)  # Clip to avoid numerical issues
 
-    theta3 = np.array([np.arccos(cos_theta3),
-                       -np.arccos(cos_theta3)])
+    theta3 = np.array([np.arccos(cos_theta3) - slanted_angle,
+                       -np.arccos(cos_theta3) - slanted_angle])
     # print("theta3:", theta3)
 
     theta2 = np.zeros(2)
     for i in range(len(theta3)):
         theta2[i] = np.arctan2(s, r) - np.arctan2(l3 * np.sin(theta3[i]), l2 + l3 * np.cos(theta3[i]))
+        theta2[i] += (np.pi/2) - slanted_angle
     # print("theta2:", theta2)
 
     joint_configs = np.array([[theta1[0], theta2[0], theta3[0], theta - (theta2[0] + theta3[0]), psi],
