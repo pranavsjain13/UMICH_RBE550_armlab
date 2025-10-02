@@ -383,17 +383,14 @@ def IK_error(dh_params, pose):
     
 def checkIKAngles(dh_params, pose, joint_angles):
     smallest_dist = 99999
-    corr_angle = joint_angles[0]
+    corr_angle = [0, 0, 0, 0, 0]
 
     for i in range(len(joint_angles)):
         if((joint_angles[i][1] <= np.pi/2) and (joint_angles[i][2] <= np.pi/2) and (joint_angles[i][3] <= np.pi/2)):
             potential_angle = joint_angles[i]
             fk = FK_dh(dh_params, potential_angle, 5)
 
-            distance = 0
-            for j in range(3):
-                distance += pose[j] - fk[j][3]
-            distance = np.sqrt(distance)
+            distance = np.linalg.norm(np.array(pose[:3]) - fk[:3, 3])
             if distance < smallest_dist:
                 corr_angle = potential_angle
                 smallest_dist = distance
@@ -425,10 +422,10 @@ def IK_geometric3(dh_params, pose):
     l3 = dh_params[2][0]
     l4 = dh_params[4][2]
     l5 = dh_params[3][0]
-    slanted_angle = dh_params[2][3] # Accounting for the slanted joint
+    theta1_star = dh_params[0][3]
 
-    theta1 = np.array([np.arctan2(y, x),
-                       np.arctan2(y, x) + np.pi])
+    theta1 = np.array([np.arctan2(y, x) - theta1_star,
+                       np.arctan2(y, x) - theta1_star + np.pi])
     # print("theta1:", theta1)
 
     r = np.sqrt(x**2 + y**2)
@@ -439,14 +436,13 @@ def IK_geometric3(dh_params, pose):
     cos_theta3 = (r**2 + s**2 - l2**2 - l3**2) / (2 * l2 * l3)
     cos_theta3 = np.clip(cos_theta3, -1, 1)  # Clip to avoid numerical issues
 
-    theta3 = np.array([np.arccos(cos_theta3) - slanted_angle,
-                       -np.arccos(cos_theta3) - slanted_angle])
+    theta3 = np.array([np.arccos(cos_theta3),
+                       -np.arccos(cos_theta3)])
     # print("theta3:", theta3)
 
     theta2 = np.zeros(2)
     for i in range(len(theta3)):
-        theta2[i] = np.arctan2(s, r) - np.arctan2(l3 * np.sin(theta3[i]), l2 + l3 * np.cos(theta3[i])) 
-        theta2[i] += (np.pi/2) - slanted_angle
+        theta2[i] = np.arctan2(s, r) - np.arctan2(l3 * np.sin(theta3[i]), l2 + l3 * np.cos(theta3[i]))
     # print("theta2:", theta2)
 
     joint_configs = np.array([[theta1[0], theta2[0], theta3[0], theta - (theta2[0] + theta3[0]), psi],
