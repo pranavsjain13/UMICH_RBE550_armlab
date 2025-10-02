@@ -392,7 +392,7 @@ def checkIKAngles(dh_params, pose, joint_angles):
 
             distance = 0
             for j in range(3):
-                distance += pose[j] - fk[j][4]
+                distance += pose[j] - fk[j][3]
             distance = np.sqrt(distance)
             if distance < smallest_dist:
                 corr_angle = potential_angle
@@ -411,9 +411,9 @@ def IK_geometric3(dh_params, pose):
     @return     All four possible joint configurations in a numpy array 4x4 where each row is one possible joint
                 configuration
     """
-    print("dh_params:", dh_params)
+    # print("dh_params:", dh_params)
     joint_configs = np.zeros((4, 5))
-    print("pose:", pose)
+    # print("pose:", pose)
 
     if(IK_error(dh_params, pose)):
         print("Pose is unreachable")
@@ -429,33 +429,34 @@ def IK_geometric3(dh_params, pose):
 
     theta1 = np.array([np.arctan2(y, x),
                        np.arctan2(y, x) + np.pi])
-    print("theta1:", theta1)
+    # print("theta1:", theta1)
 
     r = np.sqrt(x**2 + y**2)
-    print("r:", r)
+    # print("r:", r)
     s = z - l1
-    print("s:", s)
+    # print("s:", s)
 
     cos_theta3 = (r**2 + s**2 - l2**2 - l3**2) / (2 * l2 * l3)
     cos_theta3 = np.clip(cos_theta3, -1, 1)  # Clip to avoid numerical issues
 
     theta3 = np.array([np.arccos(cos_theta3) - slanted_angle,
                        -np.arccos(cos_theta3) - slanted_angle])
-    print("theta3:", theta3)
+    # print("theta3:", theta3)
 
     theta2 = np.zeros(2)
     for i in range(len(theta3)):
         theta2[i] = np.arctan2(s, r) - np.arctan2(l3 * np.sin(theta3[i]), l2 + l3 * np.cos(theta3[i])) 
         theta2[i] += (np.pi/2) - slanted_angle
-    print("theta2:", theta2)
+    # print("theta2:", theta2)
 
     joint_configs = np.array([[theta1[0], theta2[0], theta3[0], theta - (theta2[0] + theta3[0]), psi],
                               [theta1[0], theta2[1], theta3[1], theta - (theta2[1] + theta3[1]), psi],
                               [theta1[1], theta2[0], theta3[0], theta - (theta2[0] + theta3[0]), psi],
                               [theta1[1], theta2[1], theta3[1], theta - (theta2[1] + theta3[1]), psi]])
-    print("joint_configs:", joint_configs)
-    
+    # print("joint_configs:", joint_configs)
+
     ik_angle = checkIKAngles(dh_params, pose, joint_configs)
-    print("Chosen Joint Angles:", ik_angle)
+    R2D = 180.0 / np.pi
+    print("Chosen Joint Angles:", ik_angle*R2D)
 
     return ik_angle
