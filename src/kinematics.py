@@ -319,14 +319,14 @@ def EQ_numerical_IK(theta, xd, yd, zd, pitch):
 
     #Kinematics
     K1 = (
-        l1 * np.cos(-theta[0] + np.arctan(0.1))
+        l1 * np.cos(-theta[0] + np.arctan(5))
         + l2 * np.cos(-(theta[0] + theta[1]))
         + l3 * np.cos(-(theta[0] + theta[1] + theta[2]))
     )
 
     K2 = (
         l0
-        + l1 * np.sin(-theta[0] + np.arctan(0.1))
+        + l1 * np.sin(-theta[0] + np.arctan(5))
         + l2 * np.sin(-(theta[0] + theta[1]))
         + l3 * np.sin(-(theta[0] + theta[1] + theta[2]))
     )
@@ -459,7 +459,7 @@ def IK_geometric3(dh_params, pose):
     # print("joint_configs:", joint_configs)
 
     ik_angle = checkIKAngles(dh_params, pose, joint_configs)
-    print("ik_angle:", ik_angle * 180/np.pi)
+    #print("ik_angle:", ik_angle * 180/np.pi)
     # print("Chosen Joint Angles:", ik_angle * 180.0 // 3.141592)
 
     return ik_angle
