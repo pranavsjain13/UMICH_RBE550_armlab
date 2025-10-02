@@ -461,7 +461,7 @@ def IK_geometric3(dh_params, pose):
     # print("joint_configs:", joint_configs)
 
     ik_angle = checkIKAngles(dh_params, pose, joint_configs)
-    #print("ik_angle:", ik_angle * 180/np.pi)
+    print("ik_angle:", ik_angle * 180/np.pi)
     # print("Chosen Joint Angles:", ik_angle * 180.0 // 3.141592)
 
     return ik_angle
