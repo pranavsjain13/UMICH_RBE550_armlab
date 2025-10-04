@@ -195,11 +195,18 @@ class RXArm(InterbotixManipulatorXS):
         ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
         # ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
         ee_pose = get_pose_from_T(ee_T, order='zyz')
-        IK = IK_geometric3(self.dh_params, [ee_pose[0], ee_pose[1], ee_pose[2], 0, 0])
-        # for i in range(4):
-        #     for j in range(5):
-        #         IK[i, j] = IK[i, j] * R2D
+        IK = IK_geometric3(self.dh_params, [ee_pose[0], ee_pose[1], ee_pose[2], ee_pose[3], ee_pose[4]])
+
+        # angles = [0, -100,   90,       -90, 0,     0.0]
+        # angles = np.array(angles) * D2R
+        # fk = FK_dh(self.dh_params, angles, self.num_joints)
+        # pose = get_pose_from_T(fk, order='zyz')
+        # theta4 = angles[3] + angles[2] + angles[1]
+        # IK = IK_geometric3(self.dh_params, [pose[0], pose[1], pose[2], theta4, 0])
+        # for i in range(5):
+        #     IK[i] = IK[i] * R2D
         # print("IK:", IK)
+
         return ee_pose
 
     def get_dh_parameters(self):
