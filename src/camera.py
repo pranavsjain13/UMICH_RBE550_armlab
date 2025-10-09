@@ -57,7 +57,7 @@ class Camera():
 
         self.loadCameraCalibration()
         self.homography = None
-
+        self.init = 1
     def processVideoFrame(self):
         """!
         @brief      Process a video frame
@@ -287,7 +287,7 @@ class Camera():
 
         H, W = depth_points.shape
         FONT = cv2.FONT_HERSHEY_SIMPLEX
-
+        
         for contour in contours:
             if contour.shape[0] < 3:
                 continue
@@ -358,10 +358,16 @@ class Camera():
             cv2.putText(cnt_image, f"{world_xyz[0]:.1f}, {world_xyz[1]:.1f}, {world_xyz[2]:.1f}, {theta:.1f}, {w*h:.1f}",
                         (cX - 30, cY - 20), FONT, 0.5, (255, 255, 255), 2)
             blockDetections = np.append(blockDetections, np.array([world_xyz[0], world_xyz[1], world_xyz[2], theta, w*h, color]))
+
+            
+
+            
             #theta : angle 
             #sizerect: w*h
         # self.block_detections = blockDetections.reshape((blockDetections.shape[0]/6, 6))
-        
+        if(self.init == 1):
+            print("Block detected:", blockDetections)
+        self.init += 1
         cnt_image = cv2.cvtColor(cnt_image, cv2.COLOR_RGB2BGR)
         self.DetectFrame = cnt_image
         pass
@@ -556,7 +562,7 @@ class Camera():
         X, Y = np.meshgrid(self.grid_x_points, self.grid_y_points)
         grid_xy = np.stack([X.ravel(), Y.ravel()], axis=-1).astype(np.float64)    # (N,2)
         grid_xyz = np.concatenate([grid_xy, np.zeros((grid_xy.shape[0], 1), dtype=np.float64)], axis=1)  # (N,3)
-
+        #print(grid_xyz)
         dist = None #TODO: should be added after?
 
         if dist is None:
@@ -582,7 +588,7 @@ class Camera():
         h, w = modified.shape[:2]
         mask = (pts[:, 0] >= 0) & (pts[:, 0] < w) & (pts[:, 1] >= 0) & (pts[:, 1] < h)
         draw_pts = pts[mask]
-
+        
         for x, y in draw_pts:
             cv2.circle(modified, (int(x), int(y)), 3, (0, 255, 0), thickness=-1)
 
