@@ -382,24 +382,13 @@ class Camera():
         blockDetections = np.array([])
         colors = list((
             {'id': 'red', 'color': (19, 15, 110)},
-            {'id': 'red', 'color': (46, 23, 183)},
-            {'id': 'red', 'color': (62, 41, 134)},
-            {'id': 'red', 'color': (64, 54, 187)},
             {'id': 'red', 'color': (52, 40, 86)},
             {'id': 'orange', 'color': (25, 80, 170)},
             {'id': 'orange', 'color': (63, 90, 209)},
-            {'id': 'orange', 'color': (58, 75, 173)},
-            {'id': 'orange', 'color': (23, 68, 150)},
             {'id': 'yellow', 'color': (30, 150, 200)},
-            {'id': 'green', 'color': (89, 124, 48)}, 
-            {'id': 'green', 'color': (118, 131, 83)},
-            {'id': 'green', 'color': (74, 85, 25)},
             {'id': 'green', 'color': (48, 74, 33)},
-            {'id': 'blue', 'color': (116, 83, 38)},
             {'id': 'blue', 'color': (110, 64, 2)},
             {'id': 'violet', 'color': (118, 70, 52)}, 
-            {'id': 'violet', 'color': (100, 40, 80)}, 
-            {'id': 'violet', 'color': (47, 35, 40)}, 
             {'id': 'violet', 'color': (72, 57, 65)}, 
         ))
 
