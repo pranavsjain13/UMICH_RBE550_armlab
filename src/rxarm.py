@@ -194,7 +194,8 @@ class RXArm(InterbotixManipulatorXS):
         # TODO: Change the following function to FK_pox if you're using PoX
         ee_T = FK_dh(self.dh_params, self.get_positions(), self.num_joints)
         # ee_T = FK_pox(self.get_positions(),self.M_matrix,self.S_list)
-        ee_pose = get_pose_from_T(ee_T, order='zyz')
+        # ee_pose = get_pose_from_T(ee_T, order='zyz')
+        ee_pose = get_pose_from_T(ee_T)
         # IK = IK_geometric3(self.dh_params, [ee_pose[0], ee_pose[1], ee_pose[2], ee_pose[3], ee_pose[4]])
 
         # angles = [0, 0, 0, 0, 0, 0]

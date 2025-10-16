@@ -78,79 +78,79 @@ def get_transform_from_dh(a, alpha, d, theta):
     ], dtype=np.float32)
 
 
-# def get_euler_angles_from_T(T):
-#     """!
-#     @brief      Gets the euler angles from a transformation matrix.
-
-#                 TODO: Implement this function return the 3 Euler angles from a 4x4 transformation matrix T
-#                 If you like, add an argument to specify the Euler angles used (xyx, zyz, etc.)
-
-#     @param      T     transformation matrix
-
-#     @return     The euler angles from T.
-#     """
-#     pass
-#     R = T[:3, :3]
-    
-#     a = np.arctan2(R[1, 2], R[0, 2])
-#     b = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
-#     r = np.arctan2(R[2, 1], -R[2, 0])
-        
-#     return a, b, r
-
-
-
-# def get_pose_from_T(T):
-#     """!
-#     @brief      Gets the pose from T.
-
-#     TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
-
-#     @param      T     transformation matrix
-
-#     @return     The pose vector from T.
-#     """
-#     xyz = T[:3, 3]
-#     y,p,r = get_euler_angles_from_T(T)
-#     # print("xyz:", xyz)
-#     # print("ypr:", [y,p,r])
-#     pose = np.hstack((xyz, [y,p,r] ))
-#     # print("pose:", pose)
-#     return pose.tolist()
-#     # return [0, 0, 0, 0, 0, 0]
-
-
-def get_euler_angles_from_T(T, order='zyx'):
+def get_euler_angles_from_T(T):
     """!
-    @brief      Gets the Euler angles from a transformation matrix.
+    @brief      Gets the euler angles from a transformation matrix.
 
-    @param      T        4x4 transformation matrix (numpy.ndarray)
-    @param      order    Rotation order (string like 'zyx', 'xyz', 'xyx', etc.)
+                TODO: Implement this function return the 3 Euler angles from a 4x4 transformation matrix T
+                If you like, add an argument to specify the Euler angles used (xyx, zyz, etc.)
 
-    @return     Tuple of 3 Euler angles in specified order and unit.
+    @param      T     transformation matrix
+
+    @return     The euler angles from T.
     """
-    if T.shape != (4, 4):
-        raise ValueError("Input matrix T must be a 4x4 matrix.")
+    pass
+    R = T[:3, :3]
+    
+    a = np.arctan2(R[1, 2], R[0, 2])
+    b = np.arctan2(np.sqrt(1 - R[2, 2]**2), R[2, 2])
+    r = np.arctan2(R[2, 1], -R[2, 0])
+        
+    return a, b, r
 
-    R_mat = T[:3, :3]
-    rot = R.from_matrix(R_mat)
-    return rot.as_euler(order, degrees=False).tolist()
 
 
-
-def get_pose_from_T(T, order='zyz'):
+def get_pose_from_T(T):
     """!
-    @brief      Gets the 6DOF pose from a 4x4 transformation matrix.
+    @brief      Gets the pose from T.
 
-    @param      T        4x4 transformation matrix (numpy.ndarray)
-    @param      order    Rotation order (string like 'zyx', 'xyz', etc.)
+    TODO: implement this function return the 6DOF pose vector from a 4x4 transformation matrix T
 
-    @return     List of 6 values: [x, y, z, angle1, angle2, angle3]
+    @param      T     transformation matrix
+
+    @return     The pose vector from T.
     """
     xyz = T[:3, 3]
-    angles = get_euler_angles_from_T(T, order=order)
-    pose = np.hstack((xyz, angles))
+    y,p,r = get_euler_angles_from_T(T)
+    # print("xyz:", xyz)
+    # print("ypr:", [y,p,r])
+    pose = np.hstack((xyz, [y,p,r] ))
+    # print("pose:", pose)
     return pose.tolist()
+    # return [0, 0, 0, 0, 0, 0]
+
+
+# def get_euler_angles_from_T(T, order='zyx'):
+#     """!
+#     @brief      Gets the Euler angles from a transformation matrix.
+
+#     @param      T        4x4 transformation matrix (numpy.ndarray)
+#     @param      order    Rotation order (string like 'zyx', 'xyz', 'xyx', etc.)
+
+#     @return     Tuple of 3 Euler angles in specified order and unit.
+#     """
+#     if T.shape != (4, 4):
+#         raise ValueError("Input matrix T must be a 4x4 matrix.")
+
+#     R_mat = T[:3, :3]
+#     rot = R.from_matrix(R_mat)
+#     return rot.as_euler(order, degrees=False).tolist()
+
+
+
+# def get_pose_from_T(T, order='zyz'):
+#     """!
+#     @brief      Gets the 6DOF pose from a 4x4 transformation matrix.
+
+#     @param      T        4x4 transformation matrix (numpy.ndarray)
+#     @param      order    Rotation order (string like 'zyx', 'xyz', etc.)
+
+#     @return     List of 6 values: [x, y, z, angle1, angle2, angle3]
+#     """
+#     xyz = T[:3, 3]
+#     angles = get_euler_angles_from_T(T, order=order)
+#     pose = np.hstack((xyz, angles))
+#     return pose.tolist()
 
 
 
